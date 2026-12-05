@@ -3,164 +3,409 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Teodors Lapsa</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23961a24'/></svg>">
-  <link rel="stylesheet" href="https://use.typekit.net/pgu7sez.css">
+  <title>skapis</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght=1,900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112.5..125,500..900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
-  <nav>
-    <a href="index.html" class="nav-logo">Teodors Lapsa</a>
-    
-    <button class="menu-toggle" aria-label="Atvērt izvēlni">
-      <span></span>
-      <span></span>
-    </button>
+  <!-- Fona mūzika un iPod interviju audio -->
+  <audio id="bg-music" src="assets/audio/fona-muzika.mp3" loop preload="metadata"></audio>
+  <audio id="ipod-audio" preload="metadata"></audio>
 
-    <div class="nav-links">
-      <a href="darbi.html" class="nav-item">darbi</a>
-      <a href="kontakti.html" class="nav-item">kontakti</a>
-      
-      <a href="arhīvs.html" class="nav-item">arhīvs</a>
-      <a href="enindex.html" class="nav-item lang-btn">en</a>
+  <!-- Kreisā un labā navigācijas bulta -->
+  <button id="arrow-left" class="nav-arrow nav-arrow--left" type="button" aria-label="Pāriet pa kreisi">
+    <svg viewBox="0 0 36 36" fill="none" aria-hidden="true">
+      <path d="M23 7L12 18L23 29" stroke="currentColor" stroke-width="3.2" stroke-linecap="square" />
+    </svg>
+  </button>
 
-      <!-- IG POGA IR IEKŠĀ -->
-      <div class="nav-right-features">
-          <a href="https://instagram.com/teodorslapsa" target="_blank" class="nav-ig-icon" aria-label="Instagram">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
-              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
-              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
-            </svg>
-          </a>
-      </div>
+  <button id="arrow-right" class="nav-arrow nav-arrow--right" type="button" aria-label="Pāriet pa labi">
+    <svg viewBox="0 0 36 36" fill="none" aria-hidden="true">
+      <path d="M13 7L24 18L13 29" stroke="currentColor" stroke-width="3.2" stroke-linecap="square" />
+    </svg>
+  </button>
 
-    </div>
-  </nav>
+  <!-- Minimāla fona mūzikas ikona stūrī -->
+  <button id="music-toggle-btn" class="music-toggle" type="button" aria-pressed="false" aria-label="Fona mūzika" title="Fona mūzika">
+    <svg class="icon-muted" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M11 5L6 9H3V15H6L11 19V5Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M22 9L16 15M16 9L22 15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+    </svg>
+    <svg class="icon-playing" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M11 5L6 9H3V15H6L11 19V5Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M15.5 8.5C16.8 9.8 16.8 14.2 15.5 15.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M18.8 5.5C21.5 8.2 21.5 15.8 18.8 18.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+    </svg>
+  </button>
 
-  <section class="hero">
-    <div class="hero-left">TEODORS LAPSA // FOTOGRĀFS</div>
-    <div class="hero-right">56°49'17.6"N, 24°24'57.0"E</div>
-    
-    <a href="#darbi-section" class="scroll-down">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 5V19M12 19L5 12M12 19L19 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </a>
-  </section>
-
-  <div id="darbi-section">
-    
-    <div class="collage">
-      <div class="collage-row">
-        <div class="col-img" style="--aspect-ratio: 2/3; background-image:url('https://res.cloudinary.com/dtyw9u8vv/image/upload/f_auto,q_auto/index001.jpg');"></div>
-        <div class="col-img" style="--aspect-ratio: 2/3; background-image:url('https://res.cloudinary.com/dtyw9u8vv/image/upload/f_auto,q_auto/index002.jpg');"></div>
-        <div class="col-img" style="--aspect-ratio: 2/3; background-image:url('https://res.cloudinary.com/dtyw9u8vv/image/upload/f_auto,q_auto/index003.jpg');"></div>
-        <div class="col-img" style="--aspect-ratio: 2/3; background-image:url('https://res.cloudinary.com/dtyw9u8vv/image/upload/f_auto,q_auto/index004.jpg');"></div>
-        <div class="col-img" style="--aspect-ratio: 3/2; background-image:url('https://res.cloudinary.com/dtyw9u8vv/image/upload/f_auto,q_auto/index005.jpg');"></div>
-        <div class="col-img" style="--aspect-ratio: 2/3; background-image:url('https://res.cloudinary.com/dtyw9u8vv/image/upload/f_auto,q_auto/index007.jpg');"></div>
-        <div class="col-img" style="--aspect-ratio: 2/3; background-image:url('https://res.cloudinary.com/dtyw9u8vv/image/upload/f_auto,q_auto/index001.jpg');"></div>
-        <div class="col-img" style="--aspect-ratio: 2/3; background-image:url('https://res.cloudinary.com/dtyw9u8vv/image/upload/f_auto,q_auto/index002.jpg');"></div>
-        <div class="col-img" style="--aspect-ratio: 2/3; background-image:url('https://res.cloudinary.com/dtyw9u8vv/image/upload/f_auto,q_auto/index003.jpg');"></div>
-        <div class="col-img" style="--aspect-ratio: 2/3; background-image:url('https://res.cloudinary.com/dtyw9u8vv/image/upload/f_auto,q_auto/index004.jpg');"></div>
-        <div class="col-img" style="--aspect-ratio: 3/2; background-image:url('https://res.cloudinary.com/dtyw9u8vv/image/upload/f_auto,q_auto/index005.jpg');"></div>
-        <div class="col-img" style="--aspect-ratio: 2/3; background-image:url('https://res.cloudinary.com/dtyw9u8vv/image/upload/f_auto,q_auto/index007.jpg');"></div>
-      </div>
-      
-      <div class="collage-row">
-        <div class="col-img" style="--aspect-ratio: 3/2; background-image:url('https://res.cloudinary.com/dtyw9u8vv/image/upload/f_auto,q_auto/index006.jpg');"></div>
-        <div class="col-img" style="--aspect-ratio: 3/2; background-image:url('https://res.cloudinary.com/dtyw9u8vv/image/upload/f_auto,q_auto/index008.jpg');"></div>
-        <div class="col-img" style="--aspect-ratio: 2/3; background-image:url('https://res.cloudinary.com/dtyw9u8vv/image/upload/f_auto,q_auto/index009.jpg');"></div>
-        <div class="col-img" style="--aspect-ratio: 2/3; background-image:url('https://res.cloudinary.com/dtyw9u8vv/image/upload/f_auto,q_auto/index010.jpg');"></div>
-        <div class="col-img" style="--aspect-ratio: 3/2; background-image:url('https://res.cloudinary.com/dtyw9u8vv/image/upload/f_auto,q_auto/index011.jpg');"></div>
-        <div class="col-img" style="--aspect-ratio: 2/3; background-image:url('https://res.cloudinary.com/dtyw9u8vv/image/upload/f_auto,q_auto/index012.jpg');"></div>
-        <div class="col-img" style="--aspect-ratio: 3/2; background-image:url('https://res.cloudinary.com/dtyw9u8vv/image/upload/f_auto,q_auto/index006.jpg');"></div>
-        <div class="col-img" style="--aspect-ratio: 3/2; background-image:url('https://res.cloudinary.com/dtyw9u8vv/image/upload/f_auto,q_auto/index008.jpg');"></div>
-        <div class="col-img" style="--aspect-ratio: 2/3; background-image:url('https://res.cloudinary.com/dtyw9u8vv/image/upload/f_auto,q_auto/index009.jpg');"></div>
-        <div class="col-img" style="--aspect-ratio: 2/3; background-image:url('https://res.cloudinary.com/dtyw9u8vv/image/upload/f_auto,q_auto/index010.jpg');"></div>
-        <div class="col-img" style="--aspect-ratio: 3/2; background-image:url('https://res.cloudinary.com/dtyw9u8vv/image/upload/f_auto,q_auto/index011.jpg');"></div>
-        <div class="col-img" style="--aspect-ratio: 2/3; background-image:url('https://res.cloudinary.com/dtyw9u8vv/image/upload/f_auto,q_auto/index012.jpg');"></div>
-      </div>
-    </div>
-    
-    <div class="cta">
-      <h2>Saziņai</h2>
-      <p>Vai tev ir projekts prātā? Labprāt palīdzēšu.</p>
-      <a href="kontakti.html" class="cta-btn">Raksti man</a>
-    </div>
-
-    <footer>
-      &copy; 2026 Teodors Lapsa &nbsp;·&nbsp; teodorslapsa.lv
-    </footer>
-
+  <!-- Dev/dizaina rīks: visa vietne vienā attēlā -->
+  <div class="dev-bar">
+    <button id="shot-btn" class="dev-btn" type="button">SCREENSHOT</button>
+    <button id="edit-btn" class="dev-btn" type="button">EDIT</button>
+    <button id="copy-btn" class="dev-btn edit-only" type="button">COPY</button>
+    <button id="reset-btn" class="dev-btn edit-only" type="button">RESET</button>
   </div>
 
-  <script>
-    const navRightFeatures = document.querySelector('.nav-right-features');
-    const navLinksContainer = document.querySelector('.nav-links');
-    if (navRightFeatures && navLinksContainer && !navLinksContainer.contains(navRightFeatures)) {
-      navLinksContainer.appendChild(navRightFeatures);
-    }
-    
-    // Mobilās izvēlnes loģika
-    const menuToggle = document.querySelector('.menu-toggle');
-    const navLinks = document.querySelector('.nav-links');
+  <!-- Horizontāli fiksētais bezgalīgais audekls (4L ↔ 4R) -->
+  <main id="viewport" class="viewport">
+    <div id="stage" class="stage">
 
-    menuToggle.addEventListener('click', () => {
-      menuToggle.classList.toggle('active');
-      navLinks.classList.toggle('active');
-    });
+      <!-- 4L: LIELAIS VIDEO (ramis9) -->
+      <section class="panel panel--4l" data-panel="4L">
+        <figure class="media-frame video-frame is-placeholder frame-ramis9 frame-4l-hero"><div class="frame-fit">
+          <div class="media-slot">
+            <video class="story-video" src="assets/videos/video-2.mp4" playsinline controls preload="metadata"></video>
+            <div class="placeholder-overlay">
+              <span class="placeholder-tag">VIDEO</span>
+              <span class="placeholder-path">assets/videos/video-2.mp4</span>
+            </div>
+            <figcaption class="frame-caption-floating">Lorem ipsum dolor sit amet.</figcaption>
+          </div>
+          <img class="frame-png" src="assets/frames/ramis9.png" alt="" aria-hidden="true" draggable="false" />
+        </div></figure>
+      </section>
 
-    // Aizver izvēlni, ja tiek uzspiests uz kādas saites (piemēram, enkursaites)
-    document.querySelectorAll('.nav-item').forEach(item => {
-      item.addEventListener('click', () => {
-        menuToggle.classList.remove('active');
-        navLinks.classList.remove('active');
-      });
-    });
+      <!-- 3L: PAKĀPENVEIDA TEKSTS -->
+      <section class="panel panel--3l" data-panel="3L">
+        <div class="stagger-text-grid">
+          <article class="text-block text-block--tl">
+            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua ut enim ad.</p>
+          </article>
+          <article class="text-block text-block--mid">
+            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua ut enim ad minim veniam quis.</p>
+          </article>
+          <article class="text-block text-block--bl">
+            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna.</p>
+          </article>
+          <article class="text-block text-block--br">
+            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua ut.</p>
+          </article>
+        </div>
+      </section>
 
-    // Bezgalīgās karuseļa ritināšanas loģika
-    document.querySelectorAll('.collage-row').forEach(row => {
-      let isDown = false;
-      let startX;
-      let scrollLeft;
+      <!-- 2L: KREISĀ FOTO KOLĀŽA -->
+      <section class="panel panel--2l" data-panel="2L">
+        <figure class="media-frame photo-frame frame-ramis2 frame-2l-1" data-lightbox-src="assets/photos/foto-1.jpg" data-lightbox-caption="Vakara sākums pie ieejas."><div class="frame-fit">
+          <div class="media-slot">
+            <img src="assets/photos/foto-1.jpg" alt="Skapis vakara atmosfēra" loading="lazy" />
+            <div class="placeholder-overlay">
+              <span class="placeholder-tag">FOTO 01</span>
+              <span class="placeholder-path">assets/photos/foto-1.jpg</span>
+            </div>
+          </div>
+          <img class="frame-png" src="assets/frames/ramis2.png" alt="" aria-hidden="true" draggable="false" />
+        </div></figure>
 
-      // Peles / Touch vilkšana
-      row.addEventListener('mousedown', e => {
-        isDown = true;
-        row.classList.add('dragging');
-        startX = e.pageX - row.offsetLeft;
-        scrollLeft = row.scrollLeft;
-      });
+        <figure class="media-frame photo-frame frame-ramis1 frame-2l-2" data-lightbox-src="assets/photos/foto-2.jpg" data-lightbox-caption="Gaismas un detaļas bāra telpā."><div class="frame-fit">
+          <div class="media-slot">
+            <img src="assets/photos/foto-2.jpg" alt="Bāra interjera detaļas" loading="lazy" />
+            <div class="placeholder-overlay">
+              <span class="placeholder-tag">FOTO 02</span>
+              <span class="placeholder-path">assets/photos/foto-2.jpg</span>
+            </div>
+          </div>
+          <img class="frame-png" src="assets/frames/ramis1.png" alt="" aria-hidden="true" draggable="false" />
+        </div></figure>
 
-      row.addEventListener('dragstart', e => e.preventDefault());
-      row.addEventListener('mouseleave', () => { isDown = false; row.classList.remove('dragging'); });
-      row.addEventListener('mouseup', () => { isDown = false; row.classList.remove('dragging'); });
+        <figure class="media-frame photo-frame frame-ramis5 frame-2l-3" data-lightbox-src="assets/photos/foto-3.jpg" data-lightbox-caption="Portrets pirms pusnakts."><div class="frame-fit">
+          <div class="media-slot">
+            <img src="assets/photos/foto-3.jpg" alt="Apmeklētāju portrets" loading="lazy" />
+            <div class="placeholder-overlay">
+              <span class="placeholder-tag">FOTO 03</span>
+              <span class="placeholder-path">assets/photos/foto-3.jpg</span>
+            </div>
+          </div>
+          <img class="frame-png" src="assets/frames/ramis5.png" alt="" aria-hidden="true" draggable="false" />
+        </div></figure>
 
-      row.addEventListener('mousemove', e => {
-        if (!isDown) return;
-        e.preventDefault();
-        const x = e.pageX - row.offsetLeft;
-        const walk = (x - startX) * 1.2; 
-        row.scrollLeft = scrollLeft - walk;
-      });
+        <div class="short-caption caption-2l">
+          <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+        </div>
 
-      // Gluda bezgalīgā ritināšana
-      row.addEventListener('scroll', () => {
-        const halfWidth = row.scrollWidth / 2;
+        <figure class="media-frame photo-frame frame-ramis4 frame-2l-4" data-lightbox-src="assets/photos/foto-4.jpg" data-lightbox-caption="Kustība starp gaismām."><div class="frame-fit">
+          <div class="media-slot">
+            <img src="assets/photos/foto-4.jpg" alt="Deju grīdas mirklis" loading="lazy" />
+            <div class="placeholder-overlay">
+              <span class="placeholder-tag">FOTO 04</span>
+              <span class="placeholder-path">assets/photos/foto-4.jpg</span>
+            </div>
+          </div>
+          <img class="frame-png" src="assets/frames/ramis4.png" alt="" aria-hidden="true" draggable="false" />
+        </div></figure>
 
-        if (row.scrollLeft >= halfWidth) {
-          row.scrollLeft = row.scrollLeft % halfWidth;
-        } else if (row.scrollLeft <= 0) {
-          row.scrollLeft = halfWidth + (row.scrollLeft % halfWidth);
-        }
-      });
-    });
-  </script>
+        <figure class="media-frame photo-frame frame-ramis6 frame-2l-peek-top" data-lightbox-src="assets/photos/foto-5.jpg" data-lightbox-caption="Pirmais skatiens iekšā."><div class="frame-fit">
+          <div class="media-slot">
+            <img src="assets/photos/foto-5.jpg" alt="Ieskats Skapja telpā" loading="lazy" />
+            <div class="placeholder-overlay">
+              <span class="placeholder-tag">FOTO 05</span>
+              <span class="placeholder-path">assets/photos/foto-5.jpg</span>
+            </div>
+          </div>
+          <img class="frame-png" src="assets/frames/ramis6.png" alt="" aria-hidden="true" draggable="false" />
+        </div></figure>
 
+        <figure class="media-frame photo-frame frame-ramis10 frame-2l-peek-bottom" data-lightbox-src="assets/photos/foto-6.jpg" data-lightbox-caption="Nakts detaļa uz sliekšņa."><div class="frame-fit">
+          <div class="media-slot">
+            <img src="assets/photos/foto-6.jpg" alt="Nakts detaļa" loading="lazy" />
+            <div class="placeholder-overlay">
+              <span class="placeholder-tag">FOTO 06</span>
+              <span class="placeholder-path">assets/photos/foto-6.jpg</span>
+            </div>
+          </div>
+          <img class="frame-png" src="assets/frames/ramis10.png" alt="" aria-hidden="true" draggable="false" />
+        </div></figure>
+      </section>
+
+      <!-- 1: CENTRS — "skapis" -->
+      <section class="panel panel--1" data-panel="1">
+        <div class="center-hero">
+          <h1 class="skapis-wordmark">skapis</h1>
+        </div>
+      </section>
+
+      <!-- 2R: LABĀ VIDEO + FOTO KOLĀŽA -->
+      <section class="panel panel--2r" data-panel="2R">
+        <figure class="media-frame video-frame is-placeholder frame-ramis9 frame-2r-video"><div class="frame-fit">
+          <div class="media-slot">
+            <video class="story-video" src="assets/videos/video-1.mp4" playsinline controls preload="metadata"></video>
+            <div class="placeholder-overlay">
+              <span class="placeholder-tag">VIDEO 01</span>
+              <span class="placeholder-path">assets/videos/video-1.mp4</span>
+            </div>
+          </div>
+          <img class="frame-png" src="assets/frames/ramis9.png" alt="" aria-hidden="true" draggable="false" />
+        </div></figure>
+
+        <figure class="media-frame photo-frame frame-ramis11 frame-2r-peek-bottom" data-lightbox-src="assets/photos/foto-7.jpg" data-lightbox-caption="Skats pie bāra."><div class="frame-fit">
+          <div class="media-slot">
+            <img src="assets/photos/foto-7.jpg" alt="Skats pie bāra" loading="lazy" />
+            <div class="placeholder-overlay">
+              <span class="placeholder-tag">FOTO 07</span>
+              <span class="placeholder-path">assets/photos/foto-7.jpg</span>
+            </div>
+          </div>
+          <img class="frame-png" src="assets/frames/ramis11.png" alt="" aria-hidden="true" draggable="false" />
+        </div></figure>
+
+        <figure class="media-frame photo-frame frame-ramis12 frame-2r-2" data-lightbox-src="assets/photos/foto-8.jpg" data-lightbox-caption="Kopienas vakars."><div class="frame-fit">
+          <div class="media-slot">
+            <img src="assets/photos/foto-8.jpg" alt="Kopienas vakars Skapī" loading="lazy" />
+            <div class="placeholder-overlay">
+              <span class="placeholder-tag">FOTO 08</span>
+              <span class="placeholder-path">assets/photos/foto-8.jpg</span>
+            </div>
+          </div>
+          <img class="frame-png" src="assets/frames/ramis12.png" alt="" aria-hidden="true" draggable="false" />
+        </div></figure>
+
+        <figure class="media-frame photo-frame frame-ramis3 frame-2r-3" data-lightbox-src="assets/photos/foto-9.jpg" data-lightbox-caption="Spoguļi un neons."><div class="frame-fit">
+          <div class="media-slot">
+            <img src="assets/photos/foto-9.jpg" alt="Spoguļi un gaisma" loading="lazy" />
+            <div class="placeholder-overlay">
+              <span class="placeholder-tag">FOTO 09</span>
+              <span class="placeholder-path">assets/photos/foto-9.jpg</span>
+            </div>
+          </div>
+          <img class="frame-png" src="assets/frames/ramis3.png" alt="" aria-hidden="true" draggable="false" />
+        </div></figure>
+
+        <figure class="media-frame photo-frame frame-ramis8 frame-2r-5" data-lightbox-src="assets/photos/foto-11.jpg" data-lightbox-caption="Pēdējā dziesma."><div class="frame-fit">
+          <div class="media-slot">
+            <img src="assets/photos/foto-11.jpg" alt="Deju zāle" loading="lazy" />
+            <div class="placeholder-overlay">
+              <span class="placeholder-tag">FOTO 11</span>
+              <span class="placeholder-path">assets/photos/foto-11.jpg</span>
+            </div>
+          </div>
+          <img class="frame-png" src="assets/frames/ramis8.png" alt="" aria-hidden="true" draggable="false" />
+        </div></figure>
+      </section>
+
+      <!-- FOTO 10: LIELAIS PANORĀMAS KADRS (~86% platums × ~70% augstums, ramis7) -->
+      <section class="panel panel--foto10" data-panel="FOTO10">
+        <figure class="media-frame photo-frame frame-ramis7 frame-foto10-hero" data-lightbox-src="assets/photos/foto-10.jpg" data-lightbox-caption="Aizkulišu mirklis."><div class="frame-fit">
+          <div class="media-slot">
+            <img src="assets/photos/foto-10.jpg" alt="Aizkulišu kadrs" loading="lazy" />
+            <div class="placeholder-overlay">
+              <span class="placeholder-tag">FOTO 10</span>
+              <span class="placeholder-path">assets/photos/foto-10.jpg</span>
+            </div>
+          </div>
+          <img class="frame-png" src="assets/frames/ramis7.png" alt="" aria-hidden="true" draggable="false" />
+        </div></figure>
+      </section>
+
+      <!-- 3R: 2x3 PILNA AUGSTUMA REŽĢIS (ramis13–ramis18) + iPod + TEKSTS -->
+      <section class="panel panel--3r" data-panel="3R">
+        <div class="multi-grid-13">
+          <figure class="multi-slot photo-frame frame-ramis13" data-lightbox-src="assets/photos/foto-12.jpg" data-lightbox-caption="Saruna pirms atvēršanas."><div class="frame-fit">
+            <div class="media-slot">
+              <img src="assets/photos/foto-12.jpg" alt="Intervijas mirklis 1" loading="lazy" />
+              <div class="placeholder-overlay">
+                <span class="placeholder-tag">12</span>
+                <span class="placeholder-path">foto-12.jpg</span>
+              </div>
+            </div>
+            <img class="frame-png" src="assets/frames/ramis13.png" alt="" aria-hidden="true" draggable="false" />
+          </div></figure>
+
+          <figure class="multi-slot photo-frame frame-ramis14" data-lightbox-src="assets/photos/foto-13.jpg" data-lightbox-caption="Vakara detaļa."><div class="frame-fit">
+            <div class="media-slot">
+              <img src="assets/photos/foto-13.jpg" alt="Intervijas mirklis 2" loading="lazy" />
+              <div class="placeholder-overlay">
+                <span class="placeholder-tag">13</span>
+                <span class="placeholder-path">foto-13.jpg</span>
+              </div>
+            </div>
+            <img class="frame-png" src="assets/frames/ramis14.png" alt="" aria-hidden="true" draggable="false" />
+          </div></figure>
+
+          <figure class="multi-slot photo-frame frame-ramis15" data-lightbox-src="assets/photos/foto-14.jpg" data-lightbox-caption="Skats aiz letes."><div class="frame-fit">
+            <div class="media-slot">
+              <img src="assets/photos/foto-14.jpg" alt="Intervijas mirklis 3" loading="lazy" />
+              <div class="placeholder-overlay">
+                <span class="placeholder-tag">14</span>
+                <span class="placeholder-path">foto-14.jpg</span>
+              </div>
+            </div>
+            <img class="frame-png" src="assets/frames/ramis15.png" alt="" aria-hidden="true" draggable="false" />
+          </div></figure>
+
+          <figure class="multi-slot photo-frame frame-ramis16" data-lightbox-src="assets/photos/foto-15.jpg" data-lightbox-caption="Gaismas un ēnas."><div class="frame-fit">
+            <div class="media-slot">
+              <img src="assets/photos/foto-15.jpg" alt="Intervijas mirklis 4" loading="lazy" />
+              <div class="placeholder-overlay">
+                <span class="placeholder-tag">15</span>
+                <span class="placeholder-path">foto-15.jpg</span>
+              </div>
+            </div>
+            <img class="frame-png" src="assets/frames/ramis16.png" alt="" aria-hidden="true" draggable="false" />
+          </div></figure>
+
+          <figure class="multi-slot photo-frame frame-ramis17" data-lightbox-src="assets/photos/foto-16.jpg" data-lightbox-caption="Pirms pusnakts."><div class="frame-fit">
+            <div class="media-slot">
+              <img src="assets/photos/foto-16.jpg" alt="Intervijas mirklis 5" loading="lazy" />
+              <div class="placeholder-overlay">
+                <span class="placeholder-tag">16</span>
+                <span class="placeholder-path">foto-16.jpg</span>
+              </div>
+            </div>
+            <img class="frame-png" src="assets/frames/ramis17.png" alt="" aria-hidden="true" draggable="false" />
+          </div></figure>
+
+          <figure class="multi-slot photo-frame frame-ramis18" data-lightbox-src="assets/photos/foto-17.jpg" data-lightbox-caption="Rīta gaisma Skapī."><div class="frame-fit">
+            <div class="media-slot">
+              <img src="assets/photos/foto-17.jpg" alt="Intervijas mirklis 6" loading="lazy" />
+              <div class="placeholder-overlay">
+                <span class="placeholder-tag">17</span>
+                <span class="placeholder-path">foto-17.jpg</span>
+              </div>
+            </div>
+            <img class="frame-png" src="assets/frames/ramis18.png" alt="" aria-hidden="true" draggable="false" />
+          </div></figure>
+        </div>
+
+        <article class="text-block text-block--3r">
+          <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua ut enim ad minim veniam quis nostrud exercitation ullamco laboris.</p>
+        </article>
+
+        <div class="short-caption caption-3r">
+          <p>Lorem ipsum dolor sit amet, consectetur adipiscing.</p>
+        </div>
+
+        <div class="ipod-stage" data-no-drag>
+          <!-- Kad pievienosi savu austiņu PNG, noņem komentāru zemāk: -->
+          <!-- <img class="ipod-earphones-png" src="assets/earphones.png" alt="" aria-hidden="true" draggable="false" /> -->
+
+          <div class="ipod-device" role="region" aria-label="iPod interviju atskaņotājs">
+            <div class="ipod-screen">
+              <div class="ipod-statusbar">
+                <span class="ipod-brand">SKAPIS</span>
+                <span id="ipod-play-indicator" class="ipod-status-icon">❚❚</span>
+                <span class="ipod-battery" aria-hidden="true"><i></i></span>
+              </div>
+
+              <div id="ipod-menu-view" class="ipod-view is-active">
+                <ul id="ipod-track-list" class="ipod-list" role="listbox" aria-label="Interviju saraksts"></ul>
+              </div>
+
+              <div id="ipod-now-playing" class="ipod-view">
+                <div class="ipod-np-header">
+                  <span id="ipod-np-index">1 / 3</span>
+                  <div id="ipod-eq" class="ipod-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+                </div>
+                <div id="ipod-np-title" class="ipod-np-title">Intervija 1</div>
+                <div id="ipod-np-sub" class="ipod-np-sub">Audio ieraksts</div>
+
+                <div id="ipod-progress-track" class="ipod-progress-track" role="slider" aria-label="Atskaņošanas pozīcija" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                  <div id="ipod-progress-fill" class="ipod-progress-fill"></div>
+                </div>
+
+                <div class="ipod-time-row">
+                  <span id="ipod-time-current">0:00</span>
+                  <span id="ipod-time-duration">0:00</span>
+                </div>
+
+                <div id="ipod-error-note" class="ipod-error-note" hidden></div>
+              </div>
+            </div>
+
+            <div class="ipod-wheel" aria-label="iPod vadības ritenis">
+              <button type="button" class="wheel-btn wheel-menu" data-ipod-action="menu" aria-label="Izvēlne">MENU</button>
+              <button type="button" class="wheel-btn wheel-prev" data-ipod-action="prev" aria-label="Iepriekšējā intervija">⏮</button>
+              <button type="button" class="wheel-btn wheel-next" data-ipod-action="next" aria-label="Nākamā intervija">⏭</button>
+              <button type="button" class="wheel-btn wheel-play" data-ipod-action="play" aria-label="Atskaņot vai pauzēt">⏯</button>
+              <button type="button" class="wheel-center" data-ipod-action="select" aria-label="Izvēlēties">OK</button>
+            </div>
+          </div>
+
+          <span class="ipod-label">audio<br>(intervijas)</span>
+        </div>
+      </section>
+
+      <!-- 4R: VIENMĒRĪGI IZLĪDZINĀTA TEKSTA KOLONNA + VIDEO (ramis12) -->
+      <section class="panel panel--4r" data-panel="4R">
+        <div class="text-stack-4r">
+          <article class="text-block text-block--4r-lead">
+            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod tempor incididunt.</p>
+          </article>
+          <article class="text-block">
+            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+          </article>
+          <article class="text-block">
+            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua ut enim ad minim veniam.</p>
+          </article>
+        </div>
+
+        <figure class="media-frame video-frame is-placeholder frame-ramis12 frame-4r-video"><div class="frame-fit">
+          <div class="media-slot">
+            <video class="story-video" src="assets/videos/video-3.mp4" playsinline controls preload="metadata"></video>
+            <div class="placeholder-overlay">
+              <span class="placeholder-tag">VIDEO 03</span>
+              <span class="placeholder-path">assets/videos/video-3.mp4</span>
+            </div>
+          </div>
+          <img class="frame-png" src="assets/frames/ramis12.png" alt="" aria-hidden="true" draggable="false" />
+        </div></figure>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Pilnekrāna foto apskates logs (Lightbox) -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Fotogrāfijas palielinājums" hidden>
+    <button id="lightbox-close" class="lightbox-btn lightbox-close" type="button" aria-label="Aizvērt">✕</button>
+    <button id="lightbox-prev" class="lightbox-btn lightbox-nav lightbox-nav--prev" type="button" aria-label="Iepriekšējā fotogrāfija">‹</button>
+    <figure class="lightbox-figure">
+      <img id="lightbox-img" src="" alt="" />
+      <figcaption id="lightbox-caption"></figcaption>
+    </figure>
+    <button id="lightbox-next" class="lightbox-btn lightbox-nav lightbox-nav--next" type="button" aria-label="Nākamā fotogrāfija">›</button>
+  </div>
+
+  <script src="app.js"></script>
 </body>
 </html>
