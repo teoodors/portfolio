@@ -1,0 +1,704 @@
+/* ==========================================================================
+   SKAPIS — HORIZONTĀLAIS MULTIMEDIJU STĀSTS AR PNG RĀMJIEM
+   ========================================================================== */
+:root {
+  --skapis-green: #00f01c;
+  --ink: #0a0a0a;
+
+  /* Platais, treknraksta fonts (vēlāk viegli nomaināms vienā rindā) */
+  --px: clamp(64px, 7vw, 112px);
+  --py: clamp(20px, 4vh, 48px);
+  --gap: clamp(12px, 1.8vw, 28px);
+  --fs: clamp(13px, 1.1vw, 17px);
+  --font-main: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--skapis-green);
+  color: var(--ink);
+  font-family: var(--font-main);
+  font-stretch: 118%;
+  font-weight: 700;
+  -webkit-font-smoothing: antialiased;
+  touch-action: none;
+  user-select: none;
+}
+
+button {
+  font-family: inherit;
+  font-stretch: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   NAVIGĀCIJAS BULTAS & MINIMĀLĀ SKAŅAS IKONA
+   ========================================================================== */
+.nav-arrow {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 55;
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--ink);
+  background: rgba(0, 240, 28, 0.82);
+  backdrop-filter: blur(4px);
+  color: var(--ink);
+  transition: transform 0.22s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.nav-arrow svg { width: 26px; height: 26px; }
+.nav-arrow--left { left: 20px; }
+.nav-arrow--right { right: 20px; }
+
+.nav-arrow:hover {
+  background: var(--ink);
+  color: var(--skapis-green);
+  transform: translateY(-50%) scale(1.06);
+}
+
+.music-toggle {
+  position: fixed;
+  right: 20px;
+  bottom: 18px;
+  z-index: 60;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--ink);
+  background: rgba(0, 240, 28, 0.85);
+  backdrop-filter: blur(4px);
+  color: var(--ink);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.music-toggle:hover {
+  background: var(--ink);
+  color: var(--skapis-green);
+}
+
+.music-toggle svg { width: 19px; height: 19px; }
+.music-toggle .icon-playing { display: none; }
+.music-toggle.is-playing .icon-muted { display: none; }
+.music-toggle.is-playing .icon-playing { display: block; }
+
+/* ==========================================================================
+   HORIZONTĀLAIS AUDEKLS
+   ========================================================================== */
+.viewport {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  cursor: grab;
+  background: var(--skapis-green);
+}
+
+.viewport.is-dragging { cursor: grabbing; }
+
+.stage {
+  display: flex;
+  align-items: stretch;
+  height: 100%;
+  will-change: transform;
+}
+
+.panel {
+  position: relative;
+  flex: 0 0 100vw;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  gap: var(--gap);
+  padding: var(--py) var(--px);
+  overflow: visible; /* pārvietotie elementi drīkst iet pāri paneļa malai */
+}
+
+/* Lai elementi, kas pārbīdīti pāri paneļa malai (piem. 2L→1, 3R→4R), paliek klikšķināmi */
+.panel,
+.center-hero,
+.stagger-text-grid,
+.multi-grid-13,
+.text-stack-4r {
+  pointer-events: none;
+}
+
+.media-frame,
+.multi-slot,
+.text-block,
+.short-caption,
+.ipod-stage {
+  pointer-events: auto;
+}
+
+/* ==========================================================================
+   PNG RĀMJU SISTĒMA (FOTO + VIDEO IEKŠ RĀMJA ATVERES)
+   ========================================================================== */
+.media-frame {
+  position: relative;
+  container-type: size;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  --ar: 1.4;
+  overflow: visible;
+  --in-t: 10%;
+  --in-r: 10%;
+  --in-b: 10%;
+  --in-l: 10%;
+}
+
+.frame-png {
+  position: absolute;
+  left: var(--png-x, 0);
+  top: var(--png-y, 0);
+  z-index: 4;
+  display: block;
+  width: var(--png-w, 100%);
+  height: var(--png-h, 100%);
+  pointer-events: none;
+  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.34));
+}
+
+.media-slot {
+  position: absolute;
+  top: var(--in-t);
+  right: var(--in-r);
+  bottom: var(--in-b);
+  left: var(--in-l);
+  z-index: 2;
+  overflow: hidden;
+  background: #1b1b1b;
+}
+
+.media-slot > img,
+.media-slot > video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.media-frame.photo-frame {
+  cursor: zoom-in;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.media-frame.photo-frame:hover {
+  transform: var(--t, translate(0, 0)) translateY(-4px) scale(1.02);
+  z-index: 15;
+}
+
+.video-frame {
+  z-index: 7;
+}
+
+/* FOTO 07 (ramis11) pagriezts par 90°, foto iekšpusē paliek taisni */
+.frame-2r-peek-bottom .frame-fit {
+  width: min(100cqh, calc(100cqw * var(--ar)));
+  transform: rotate(90deg);
+}
+
+.frame-2r-peek-bottom .frame-png {
+  filter: drop-shadow(12px 0 22px rgba(0, 0, 0, 0.34));
+}
+
+.frame-2r-peek-bottom .media-slot {
+  container-type: size;
+}
+
+.frame-2r-peek-bottom .media-slot > img,
+.frame-2r-peek-bottom .media-slot > .placeholder-overlay {
+  position: absolute;
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  width: 100cqh;
+  height: 100cqw;
+  transform: translate(-50%, -50%) rotate(-90deg);
+}
+
+/* Vietturi */
+.placeholder-overlay {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 10px;
+  text-align: center;
+  background: linear-gradient(145deg, #2b2b2b 0%, #171717 100%);
+  color: rgba(255, 255, 255, 0.88);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.photo-frame.is-placeholder .placeholder-overlay,
+.video-frame.is-placeholder .placeholder-overlay {
+  display: flex;
+}
+
+.photo-frame.is-placeholder .media-slot > img,
+.video-frame.is-placeholder .media-slot > video {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.placeholder-tag {
+  font-size: clamp(11px, 1.1vw, 17px);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--skapis-green);
+}
+
+.placeholder-path {
+  font-size: clamp(9px, 0.72vw, 12px);
+  font-weight: 600;
+  opacity: 0.7;
+  word-break: break-all;
+}
+
+.frame-caption-floating {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  z-index: 3;
+  padding: 5px 10px;
+  background: rgba(10, 10, 10, 0.82);
+  color: var(--skapis-green);
+  font-size: 11px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   IEKŠĒJĀS ATVERES IESTATĪJUMI KATRAM RĀMIM (ramis1 – ramis18)
+   ========================================================================== */
+.frame-ramis1  { --in-t: 9.5%;  --in-r: 9.5%;  --in-b: 9.5%;  --in-l: 9.5%;  }
+.frame-ramis2  { --in-t: 15.5%; --in-r: 15.5%; --in-b: 15.5%; --in-l: 15.5%; }
+.frame-ramis3  { --in-t: 12%;   --in-r: 12%;   --in-b: 12%;   --in-l: 12%;   }
+.frame-ramis4  { --in-t: 20%;   --in-r: 16.5%; --in-b: 20%;   --in-l: 16.5%; }
+.frame-ramis5  { --in-t: 22.5%; --in-r: 29%;   --in-b: 22.5%; --in-l: 29%;   }
+.frame-ramis6  { --in-t: 26%;   --in-r: 28%;   --in-b: 26%;   --in-l: 28%;   }
+.frame-ramis7  { --in-t: 26.5%; --in-r: 4.5%;  --in-b: 26.5%; --in-l: 4.5%;  }
+.frame-ramis8  { --in-t: 8%;    --in-r: 5.5%;  --in-b: 8%;    --in-l: 5.5%;  }
+.frame-ramis9  { --in-t: 4.5%;  --in-r: 3.5%;  --in-b: 4.5%;  --in-l: 3.5%;  }
+.frame-ramis10 { --in-t: 17%;   --in-r: 14%;   --in-b: 17%;   --in-l: 14%;   }
+.frame-ramis11 { --in-t: 20%;   --in-r: 24%;   --in-b: 20%;   --in-l: 24%;   }
+.frame-ramis12 { --in-t: 18%;   --in-r: 15%;   --in-b: 18%;   --in-l: 15%;   }
+
+/* 6 atsevišķie 3R režģa rāmji (ramis13 – ramis18) */
+.frame-ramis13,
+.frame-ramis14,
+.frame-ramis15,
+.frame-ramis16,
+.frame-ramis17,
+.frame-ramis18 {
+  --in-t: 5.5%;
+  --in-r: 5.5%;
+  --in-b: 5.5%;
+  --in-l: 5.5%;
+}
+
+/* ==========================================================================
+   SEKCIJA 1 — CENTRS ("skapis")
+   ========================================================================== */
+.panel--1 { z-index: 2; }
+
+.center-hero {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 40px;
+}
+
+.skapis-wordmark {
+  font-size: clamp(64px, 9.5vw, 152px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--ink);
+  text-transform: lowercase;
+}
+
+.ipod-device {
+  position: relative;
+  z-index: 4;
+  width: clamp(220px, 19.5vw, 300px);
+  padding: 18px 18px 23px;
+  border-radius: 22px;
+  background: linear-gradient(155deg, #272729 0%, #101012 55%, #060607 100%);
+  border: 2px solid #3a3a3e;
+  box-shadow: 0 24px 44px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.24);
+  transform: rotate(0deg);
+  transition: transform 0.3s ease;
+}
+
+.ipod-device:hover { transform: scale(1.02); }
+
+.ipod-screen {
+  width: 100%;
+  height: clamp(156px, 14vw, 196px);
+  border-radius: 8px;
+  background: linear-gradient(180deg, #dff0ff 0%, #bcd9f4 100%);
+  border: 2px solid #040404;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.28);
+  color: #0b1622;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  font-stretch: 100%;
+}
+
+.ipod-statusbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 9px;
+  background: linear-gradient(180deg, #f4f9ff 0%, #c8dcf0 100%);
+  border-bottom: 1px solid rgba(11, 22, 34, 0.22);
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+.ipod-battery { width: 16px; height: 8px; border: 1px solid #0b1622; padding: 1px; display: inline-flex; }
+.ipod-battery i { width: 80%; height: 100%; background: #178a2c; display: block; }
+
+.ipod-view { display: none; flex: 1; padding: 8px 9px; flex-direction: column; justify-content: space-between; }
+.ipod-view.is-active { display: flex; }
+
+.ipod-list { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.ipod-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 9px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.ipod-list-item.is-selected { background: linear-gradient(180deg, #2d7be5 0%, #1757b8 100%); color: #fff; }
+
+.ipod-np-header { display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; font-weight: 800; opacity: 0.72; }
+.ipod-eq { display: inline-flex; align-items: flex-end; gap: 2.5px; height: 12px; }
+.ipod-eq i { width: 2.5px; height: 3px; background: #1757b8; display: block; }
+.ipod-eq.is-playing i:nth-child(1) { animation: eqBar 0.55s infinite alternate; }
+.ipod-eq.is-playing i:nth-child(2) { animation: eqBar 0.4s 0.1s infinite alternate; }
+.ipod-eq.is-playing i:nth-child(3) { animation: eqBar 0.65s 0.05s infinite alternate; }
+.ipod-eq.is-playing i:nth-child(4) { animation: eqBar 0.48s 0.2s infinite alternate; }
+
+@keyframes eqBar {
+  from { height: 3px; }
+  to { height: 12px; }
+}
+
+.ipod-np-title { font-size: 16px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ipod-np-sub { font-size: 11px; font-weight: 700; opacity: 0.7; margin-bottom: 5px; }
+.ipod-progress-track { width: 100%; height: 9px; background: rgba(11, 22, 34, 0.18); border-radius: 99px; overflow: hidden; cursor: pointer; }
+.ipod-progress-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #2d7be5, #144ea6); transition: width 0.12s linear; }
+.ipod-time-row { display: flex; justify-content: space-between; font-size: 10.5px; font-weight: 800; margin-top: 4px; }
+.ipod-error-note { font-size: 9.5px; line-height: 1.25; color: #9e1b1b; font-weight: 800; margin-top: 3px; }
+
+.ipod-wheel {
+  position: relative;
+  width: clamp(158px, 14vw, 196px);
+  height: clamp(158px, 14vw, 196px);
+  margin: 20px auto 4px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #37373c 0%, #1c1c20 75%);
+  border: 1.5px solid #49494f;
+  box-shadow: inset 0 2px 7px rgba(0, 0, 0, 0.55);
+}
+
+.wheel-btn {
+  position: absolute;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 12px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+.wheel-btn:hover { color: var(--skapis-green); }
+.wheel-menu { top: 8px; left: 50%; transform: translateX(-50%); width: 68px; height: 32px; }
+.wheel-play { bottom: 8px; left: 50%; transform: translateX(-50%); width: 68px; height: 32px; font-size: 15px; }
+.wheel-prev { left: 8px; top: 50%; transform: translateY(-50%); width: 34px; height: 54px; font-size: 14px; }
+.wheel-next { right: 8px; top: 50%; transform: translateY(-50%); width: 34px; height: 54px; font-size: 14px; }
+
+.wheel-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 1.5px solid #080808;
+  background: radial-gradient(circle at 30% 30%, #2b2b30, #121215);
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 11px;
+  font-weight: 800;
+}
+.wheel-center:hover { color: var(--skapis-green); }
+
+.ipod-label {
+  font-size: clamp(14px, 1.3vw, 20px);
+  line-height: 1.2;
+  font-weight: 800;
+  padding-bottom: 14px;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   LIGHTBOX (PILNEKRĀNA FOTO APSKATE)
+   ========================================================================== */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(8, 8, 8, 0.94);
+  display: grid;
+  place-items: center;
+  padding: 40px 72px;
+}
+
+.lightbox[hidden] { display: none; }
+
+.lightbox-figure {
+  max-width: min(92vw, 1180px);
+  max-height: 82vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.lightbox-figure img {
+  max-width: 100%;
+  max-height: 74vh;
+  object-fit: contain;
+  border: 2px solid var(--skapis-green);
+  background: #141414;
+}
+
+.lightbox-figure figcaption {
+  color: var(--skapis-green);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.lightbox-btn {
+  position: fixed;
+  width: 48px;
+  height: 48px;
+  border: 2px solid var(--skapis-green);
+  background: rgba(10, 10, 10, 0.8);
+  color: var(--skapis-green);
+  font-size: 24px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+
+.lightbox-btn:hover { background: var(--skapis-green); color: var(--ink); }
+.lightbox-close { top: 20px; right: 20px; font-size: 18px; }
+.lightbox-nav--prev { left: 20px; top: 50%; transform: translateY(-50%); }
+.lightbox-nav--next { right: 20px; top: 50%; transform: translateY(-50%); }
+
+/* ==========================================================================
+   VIENOTS IZKĀRTOJUMS — katrs panelis ir režģis ar vienādām piemalēm un atstarpēm
+   ========================================================================== */
+.frame-fit {
+  position: relative;
+  width: min(100cqw, calc(100cqh * var(--ar)));
+  aspect-ratio: var(--ar);
+}
+
+.multi-slot {
+  position: relative;
+  container-type: size;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  --ar: 1.4;
+  cursor: zoom-in;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.multi-slot:hover { transform: var(--t, translate(0, 0)) translateY(-3px) scale(1.03); z-index: 15; }
+
+.text-block,
+.short-caption {
+  align-self: center;
+  font-size: var(--fs);
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+}
+.text-block p,
+.short-caption p { max-width: 38ch; }
+
+.panel--1,
+.panel--3l,
+.panel--4l,
+.panel--foto10 { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+
+.stagger-text-grid {
+  display: grid;
+  grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+  gap: calc(var(--gap) * 2) calc(var(--gap) * 3);
+  align-content: center;
+}
+
+.panel--2l,
+.panel--2r { grid-template: repeat(2, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr)); }
+.frame-2r-video { grid-column: span 2; }
+.caption-2l,
+.caption-2r { grid-column: 3 / 5; grid-row: 2; }
+
+.panel--3r {
+  grid-template: auto auto auto / minmax(0, 2.2fr) minmax(0, 1fr);
+  align-content: space-between;
+}
+.multi-grid-13 {
+  grid-column: 1;
+  grid-row: 1 / -1;
+  display: grid;
+  grid-template: repeat(3, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+  min-height: 0;
+}
+.text-block--3r { grid-column: 2; grid-row: 1; }
+.caption-3r { grid-column: 2; grid-row: 2; }
+.ipod-stage {
+  grid-column: 2;
+  grid-row: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  min-height: 0;
+}
+.ipod-earphones-png { position: absolute; top: -140px; left: 45px; width: clamp(180px, 20vw, 310px); pointer-events: none; z-index: 2; }
+
+.panel--4r { grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.2fr); }
+.text-stack-4r {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(var(--gap) * 2);
+}
+
+@media (max-height: 760px) {
+  .ipod-device { width: 200px; padding: 12px 12px 16px; }
+  .ipod-screen { height: 120px; }
+  .ipod-wheel { width: 130px; height: 130px; margin-top: 10px; }
+}
+
+/* ==========================================================================
+   MOBILAIS SKATS (≤ 820px)
+   ========================================================================== */
+@media (max-width: 820px) {
+  :root { --px: 14px; --py: 16px; --gap: 10px; --fs: 12px; }
+  .nav-arrow { width: 42px; height: 42px; }
+  .nav-arrow--left { left: 6px; }
+  .nav-arrow--right { right: 6px; }
+  .music-toggle { right: 12px; bottom: 12px; width: 36px; height: 36px; }
+
+  .panel--2l { grid-template: repeat(3, minmax(0, 1fr)) auto / repeat(2, minmax(0, 1fr)); }
+  .panel--2r { grid-template: 1.2fr 1fr 1fr auto / repeat(2, minmax(0, 1fr)); }
+  .frame-2r-video { grid-column: 1 / -1; }
+  .caption-2l,
+  .caption-2r { grid-column: 1 / -1; grid-row: 4; }
+
+  .stagger-text-grid { grid-template: none; grid-auto-rows: auto; gap: 18px; }
+
+  .panel--3r { grid-template: auto minmax(0, 1fr) / repeat(2, minmax(0, 1fr)); }
+  .multi-grid-13 { grid-template: repeat(3, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); }
+  .caption-3r,
+  .ipod-label { display: none; }
+  .ipod-device { width: min(100%, 174px); padding: 11px 11px 15px; border-radius: 17px; }
+  .ipod-screen { height: 110px; }
+  .ipod-list-item { font-size: 11px; padding: 5px 7px; }
+  .ipod-np-title { font-size: 13px; }
+  .ipod-wheel { width: 104px; height: 104px; margin-top: 10px; }
+  .wheel-center { width: 38px; height: 38px; font-size: 9px; }
+  .wheel-btn { font-size: 10px; }
+
+  .panel--4r { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); }
+  .text-stack-4r { gap: 12px; }
+
+  .lightbox { padding: 20px; }
+
+  body:not(.is-editing) [data-mid] {
+    --t: translate(0, 0);
+    transform: none;
+  }
+}
+
+/* ==========================================================================
+   DEV RĪKI: screenshot + izkārtojuma rediģēšana (nav jābūt skaistiem)
+   ========================================================================== */
+.dev-bar { position: fixed; top: 10px; left: 10px; z-index: 60; display: flex; gap: 6px; }
+.dev-btn {
+  padding: 6px 10px;
+  border: 2px solid var(--ink);
+  background: var(--skapis-green);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+.dev-btn:hover { background: var(--ink); color: var(--skapis-green); }
+.dev-btn:disabled { opacity: 0.6; cursor: wait; }
+.edit-only { display: none; }
+.is-editing .edit-only { display: inline-block; }
+.is-editing #edit-btn { background: var(--ink); color: var(--skapis-green); }
+
+/* Katram pārvietojamam elementam: nobīde (vw/vh daļas) + mērogs */
+[data-mid] {
+  --t: translate(calc(var(--mx, 0) * 100vw), calc(var(--my, 0) * 100dvh)) scale(var(--ms, 1));
+  transform: var(--t);
+}
+.is-editing .media-frame.photo-frame:hover,
+.is-editing .multi-slot:hover { transform: var(--t); }
+[data-mid].is-moving { z-index: 50; transition: none !important; }
+.is-editing [data-mid] { outline: 1px dashed var(--ink); cursor: move; }
+.is-editing [data-mid].is-selected { outline: 2px solid #ff2d55; z-index: 40; }
+.edit-handle {
+  display: none;
+  position: absolute;
+  right: -7px;
+  bottom: -7px;
+  width: 14px;
+  height: 14px;
+  background: #ff2d55;
+  border: 2px solid var(--ink);
+  cursor: nwse-resize;
+  z-index: 60;
+}
+.is-editing .edit-handle { display: block; }
