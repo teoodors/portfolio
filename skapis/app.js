@@ -1,34 +1,82 @@
 /* ==========================================================================
-   SKAPIS — HORIZONTĀLS BEZGALĪGAIS AUDEKLS (4L ↔ 4R), PNG RĀMJI, iPod & AUDIO
+   SKAPIS — VIENOTS HORIZONTĀLAIS BEZGALĪGAIS AUDEKLS (4L ↔ 4R) + CLOUDINARY
    ========================================================================== */
 
 (() => {
   'use strict';
 
+  const CLOUD_IMG = 'https://res.cloudinary.com/dtyw9u8vv/image/upload';
+  const CLOUD_VIDEO = 'https://res.cloudinary.com/dtyw9u8vv/video/upload';
+
   const INTERVIEWS = [
-    { title: 'Intervija 1', subtitle: 'Skapis — audio saruna 01', src: 'assets/audio/intervija-1.mp3' },
-    { title: 'Intervija 2', subtitle: 'Skapis — audio saruna 02', src: 'assets/audio/intervija-2.mp3' },
-    { title: 'Intervija 3', subtitle: 'Skapis — audio saruna 03', src: 'assets/audio/intervija-3.mp3' },
+    {
+      title: 'Intervija 1',
+      subtitle: 'Skapis — audio saruna 01',
+      src: `${CLOUD_VIDEO}/intervija-1.mp3`,
+      fallbackSrc: `${CLOUD_VIDEO}/skapis/assets/audio/intervija-1.mp3`,
+    },
+    {
+      title: 'Intervija 2',
+      subtitle: 'Skapis — audio saruna 02',
+      src: `${CLOUD_VIDEO}/intervija-2.mp3`,
+      fallbackSrc: `${CLOUD_VIDEO}/skapis/assets/audio/intervija-2.mp3`,
+    },
+    {
+      title: 'Intervija 3',
+      subtitle: 'Skapis — audio saruna 03',
+      src: `${CLOUD_VIDEO}/intervija-3.mp3`,
+      fallbackSrc: `${CLOUD_VIDEO}/skapis/assets/audio/intervija-3.mp3`,
+    },
   ];
 
   const viewport = document.getElementById('viewport');
   const stage = document.getElementById('stage');
-  const arrowLeft = document.getElementById('arrow-left');
-  const arrowRight = document.getElementById('arrow-right');
 
   const bgMusic = document.getElementById('bg-music');
   const musicToggleBtn = document.getElementById('music-toggle-btn');
+  const themeToggleBtn = document.getElementById('theme-toggle-btn');
   const ipodAudio = document.getElementById('ipod-audio');
 
   /* ------------------------------------------------------------------------
-     1. 360° BEZPĀREJAS APLIS (4L ↔ 4R)
-        8 unikāli paneļi + 1 kopija katrā galā nemanāmai pārejai:
-        0: Clone 4R | 1: 4L | 2: 3L | 3: 2L | [4: 1] | 5: 2R | 6: FOTO10 | 7: 3R | 8: 4R | 9: Clone 4L
+     0. TUMŠAIS / GAIŠAIS REŽĪMS
      ------------------------------------------------------------------------ */
+  const THEME_KEY = 'skapis-theme';
+
+  function applyTheme(isDark) {
+    document.documentElement.classList.toggle('theme-dark', isDark);
+    if (themeToggleBtn) {
+      themeToggleBtn.setAttribute('aria-pressed', String(isDark));
+      themeToggleBtn.title = isDark ? 'Gaišais režīms' : 'Tumšais režīms';
+      themeToggleBtn.setAttribute('aria-label', isDark ? 'Gaišais režīms' : 'Tumšais režīms');
+    }
+    try {
+      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+    } catch (err) { /* nav pieejams */ }
+  }
+
+  try {
+    applyTheme(localStorage.getItem(THEME_KEY) === 'dark');
+  } catch (err) {
+    applyTheme(false);
+  }
+
+  if (themeToggleBtn) {
+    themeToggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      applyTheme(!document.documentElement.classList.contains('theme-dark'));
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     1. 360° BEZPĀREJAS APLIS (4L ↔ 4R) — 2 KOPIJAS KATRĀ GALĀ ULTRA-WIDE EKRĀNIEM
+        0: Clone 3R | 1: Clone 4R | 2: 4L | 3: 3L | 4: 2L | [5: 1] | 6: 2R | 7: FOTO10 | 8: 3R | 9: 4R | 10: Clone 4L | 11: Clone 3L
+     ------------------------------------------------------------------------ */
+  const PANEL_W = 1920;
+  const PANEL_H = 1080;
   const LOOP_SPAN = 8;
-  const CENTER_INDEX = 4;
-  const WRAP_LEFT = 0.4;
-  const WRAP_RIGHT = 8.6;
+  const CENTER_INDEX = 5;
+  const WRAP_LEFT = 1.4;
+  const WRAP_RIGHT = 9.6;
 
   function sanitizeClone(el) {
     el.querySelectorAll('[id]').forEach((node) => node.removeAttribute('id'));
@@ -45,17 +93,77 @@
 
   function buildSeamlessLoopClones() {
     const p4l = stage.querySelector('[data-panel="4L"]');
+    const p3l = stage.querySelector('[data-panel="3L"]');
+    const p3r = stage.querySelector('[data-panel="3R"]');
     const p4r = stage.querySelector('[data-panel="4R"]');
     stage.prepend(sanitizeClone(p4r.cloneNode(true)));
+    stage.prepend(sanitizeClone(p3r.cloneNode(true)));
     stage.append(sanitizeClone(p4l.cloneNode(true)));
+    stage.append(sanitizeClone(p3l.cloneNode(true)));
   }
 
   buildSeamlessLoopClones();
 
   const videos = Array.from(stage.querySelectorAll('.panel:not([data-is-clone]) .story-video'));
 
+  /* Automātiska rezerves ceļa pārslēgšana (ja Cloudinary failam public_id satur skapis/assets/...) */
+  function setupCloudinaryFallbacks() {
+    document.querySelectorAll('img[data-fallback], video[data-fallback], audio[data-fallback]').forEach((el) => {
+      const tryFallback = () => {
+        if (el.dataset.fallbackTried) return;
+        el.dataset.fallbackTried = '1';
+        el.src = el.dataset.fallback;
+        if (el.tagName === 'VIDEO' || el.tagName === 'AUDIO') {
+          el.load();
+          if (el === bgMusic && state.bgMusicEnabled) {
+            bgMusic.play().then(updateMusicButtonUI).catch(() => {});
+          }
+        }
+      };
+
+      el.addEventListener('error', tryFallback);
+      if (el.tagName === 'IMG' && el.complete && el.naturalWidth === 0) {
+        tryFallback();
+      }
+    });
+  }
+
   /* ------------------------------------------------------------------------
-     2. VIETTURU (PLACEHOLDER) PĀRVALDĪBA
+     2. FIKSĒTAIS IZKĀRTOJUMS (VIENOTS VISĀS IERĪCĒS)
+     ------------------------------------------------------------------------ */
+  const MOVABLE = '.media-frame, .multi-slot, .text-block, .short-caption, .ipod-stage';
+  const DEFAULT_LAYOUT = {
+    '2L:0': { x: 0.0627, y: 0.3655, s: 1.707 },
+    '2L:1': { x: 0.2186, y: 0.4908, s: 1 },
+    '2L:2': { x: 0.1275, y: -0.0158, s: 1.189 },
+    '2L:3': { x: -0.3774, y: -0.0581, s: 0.844 },
+    '2L:4': { x: 0.9407, y: -0.4652, s: 0.959 },
+    '2L:5': { x: 0.5409, y: -0.0438, s: 1.29 },
+    '2R:0': { x: -0.0248, y: 0.0589, s: 1 },
+    '2R:1': { x: -0.1983, y: 0.5007, s: 1 },
+    '2R:2': { x: -0.138, y: 0.3707, s: 1 },
+    '2R:3': { x: 0.3962, y: -0.5007, s: 1 },
+    '2R:4': { x: -0.3807, y: -0.013, s: 1 },
+    'FOTO10:0': { x: -0.1243, y: -0.0174, s: 1 },
+    '4R:0': { x: 0, y: 0, s: 0.88 },
+  };
+
+  stage.querySelectorAll('.panel').forEach((panel) => {
+    panel.querySelectorAll(MOVABLE).forEach((el, i) => {
+      el.dataset.mid = `${panel.dataset.panel}:${i}`;
+    });
+  });
+
+  Object.entries(DEFAULT_LAYOUT).forEach(([mid, v]) => {
+    stage.querySelectorAll(`[data-mid="${mid}"]`).forEach((el) => {
+      el.style.setProperty('--mx', v.x || 0);
+      el.style.setProperty('--my', v.y || 0);
+      el.style.setProperty('--ms', v.s || 1);
+    });
+  });
+
+  /* ------------------------------------------------------------------------
+     3. VIETTURU (PLACEHOLDER) PĀRVALDĪBA + VIDEO PLAY/PAUSE & PILNEKRĀNS
      ------------------------------------------------------------------------ */
   function setupMediaPlaceholders() {
     stage.querySelectorAll('.photo-frame').forEach((frame) => {
@@ -91,12 +199,65 @@
     });
   }
 
+  function setupVideoControls() {
+    stage.querySelectorAll('.panel:not([data-is-clone]) .video-frame').forEach((frame) => {
+      const video = frame.querySelector('video');
+      const playBtn = frame.querySelector('.video-play-btn');
+      const fsBtn = frame.querySelector('.video-fs-btn');
+      if (!video) return;
+
+      const togglePlay = (e) => {
+        e.stopPropagation();
+        if (video.paused || video.ended) {
+          video.play().catch(() => {});
+        } else {
+          video.pause();
+        }
+      };
+
+      const syncPlayState = () => {
+        const playing = !video.paused && !video.ended;
+        frame.classList.toggle('is-playing', playing);
+      };
+
+      video.addEventListener('click', togglePlay);
+      if (playBtn) playBtn.addEventListener('click', togglePlay);
+
+      video.addEventListener('play', syncPlayState);
+      video.addEventListener('pause', syncPlayState);
+      video.addEventListener('ended', syncPlayState);
+
+      if (fsBtn) {
+        fsBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (video.hasAttribute('data-no-fullscreen')) return;
+
+          if (video.requestFullscreen) {
+            video.requestFullscreen().catch(() => {});
+          } else if (video.webkitRequestFullscreen) {
+            video.webkitRequestFullscreen();
+          } else if (video.webkitEnterFullscreen) {
+            video.webkitEnterFullscreen();
+          }
+        });
+      }
+    });
+
+    document.addEventListener('fullscreenchange', () => {
+      const fsEl = document.fullscreenElement;
+      if (fsEl && fsEl.hasAttribute && fsEl.hasAttribute('data-no-fullscreen')) {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+  }
+
   /* ------------------------------------------------------------------------
-     3. STĀVOKLIS UN GLUDĀ BEZGALĪGĀ RENDERĒŠANA (4L ↔ 4R)
+     4. STĀVOKLIS UN VIENMĒRĪGĀ 1920×1080 MĒROGOJAMĀ RENDERĒŠANA
      ------------------------------------------------------------------------ */
   const state = {
     currentPos: CENTER_INDEX,
     targetPos: CENTER_INDEX,
+    stageScale: 1,
     isDragging: false,
     dragStartX: 0,
     dragStartPos: CENTER_INDEX,
@@ -128,13 +289,22 @@
     wrapSeamlessly();
 
     const vw = window.innerWidth;
-    stage.style.transform = `translate3d(${-state.currentPos * vw}px, 0, 0)`;
+    const vh = window.innerHeight;
+    const scale = Math.min(vw / PANEL_W, vh / PANEL_H);
+    state.stageScale = scale;
+
+    const scaledW = PANEL_W * scale;
+    const scaledH = PANEL_H * scale;
+    const offsetX = (vw - scaledW) / 2 - state.currentPos * scaledW;
+    const offsetY = (vh - scaledH) / 2;
+
+    stage.style.transform = `translate3d(${offsetX}px, ${offsetY}px, 0) scale(${scale})`;
 
     requestAnimationFrame(renderLoop);
   }
 
   /* ------------------------------------------------------------------------
-     4. NAVIGĀCIJA: BULTAS, TASTATŪRA, RULLĪTIS, VILKŠANA / SWIPE
+     5. NAVIGĀCIJA: TASTATŪRA, RULLĪTIS, VILKŠANA / SWIPE
      ------------------------------------------------------------------------ */
   function stepBy(delta) {
     const base =
@@ -144,15 +314,13 @@
     state.targetPos = base;
   }
 
-  arrowLeft.addEventListener('click', () => stepBy(-1));
-  arrowRight.addEventListener('click', () => stepBy(1));
-
   window.addEventListener('keydown', (e) => {
-    const lightbox = document.getElementById('lightbox');
     if (!lightbox.hidden) {
       if (e.key === 'Escape') closeLightbox();
-      if (e.key === 'ArrowLeft') navigateLightbox(-1);
-      if (e.key === 'ArrowRight') navigateLightbox(1);
+      if (lightboxGridView.hidden) {
+        if (e.key === 'ArrowLeft') navigateLightbox(-1);
+        if (e.key === 'ArrowRight') navigateLightbox(1);
+      }
       return;
     }
 
@@ -179,7 +347,7 @@
 
   function isInteractiveTarget(target) {
     return Boolean(
-      target.closest('button, video, audio, input, [data-no-drag], .ipod-device, .music-toggle')
+      target.closest('button, video, audio, input, [data-no-drag], .ipod-device, .top-controls')
     );
   }
 
@@ -196,7 +364,7 @@
     if (!state.isDragging) return;
     const dx = e.clientX - state.dragStartX;
     if (Math.abs(dx) > 6) state.dragMoved = true;
-    state.targetPos = state.dragStartPos - dx / window.innerWidth;
+    state.targetPos = state.dragStartPos - dx / (PANEL_W * state.stageScale);
   });
 
   function endDrag() {
@@ -209,7 +377,7 @@
   window.addEventListener('pointercancel', endDrag);
 
   /* ------------------------------------------------------------------------
-     5. FONA MŪZIKA UN GUDRĀ AUDIO PĀRVALDĪBA
+     6. FONA MŪZIKA UN GUDRĀ AUDIO PĀRVALDĪBA
      ------------------------------------------------------------------------ */
   function fadeAudioVolume(audioEl, targetVol, durationMs, onDone) {
     if (state.bgFadeRaf) cancelAnimationFrame(state.bgFadeRaf);
@@ -261,7 +429,8 @@
   }
 
   if (musicToggleBtn) {
-    musicToggleBtn.addEventListener('click', () => {
+    musicToggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
       if (!state.bgMusicEnabled) {
         state.bgMusicEnabled = true;
         state.bgMusicDucked = false;
@@ -274,7 +443,7 @@
           })
           .catch(() => {
             state.bgMusicEnabled = false;
-            musicToggleBtn.title = 'Pievieno assets/audio/fona-muzika.mp3';
+            musicToggleBtn.title = 'Neizdevās ielādēt fona mūziku';
             updateMusicButtonUI();
           });
       } else {
@@ -301,7 +470,7 @@
   });
 
   /* ------------------------------------------------------------------------
-     6. INTERAKTĪVAIS iPod INTERVIJU ATSKAŅOTĀJS
+     7. INTERAKTĪVAIS iPod INTERVIJU ATSKAŅOTĀJS
      ------------------------------------------------------------------------ */
   const ipodMenuView = document.getElementById('ipod-menu-view');
   const ipodNowPlaying = document.getElementById('ipod-now-playing');
@@ -317,7 +486,7 @@
   const ipodTimeDuration = document.getElementById('ipod-time-duration');
   const ipodErrorNote = document.getElementById('ipod-error-note');
 
-  const ipodState = { view: 'menu', selectedIndex: 0, loadedIndex: -1 };
+  const ipodState = { view: 'menu', selectedIndex: 0, loadedIndex: -1, triedFallback: false };
 
   function formatTime(sec) {
     if (!Number.isFinite(sec) || sec < 0) return '0:00';
@@ -368,6 +537,7 @@
 
     if (ipodState.loadedIndex !== index) {
       ipodState.loadedIndex = index;
+      ipodState.triedFallback = false;
       ipodAudio.src = track.src;
       ipodAudio.load();
       ipodProgressFill.style.width = '0%';
@@ -384,8 +554,6 @@
       .play()
       .then(updateIpodPlaybackUI)
       .catch(() => {
-        ipodErrorNote.textContent = `Pievieno: ${track.src}`;
-        ipodErrorNote.hidden = false;
         updateIpodPlaybackUI();
         resumeBgMusicIfIdle();
       });
@@ -439,8 +607,17 @@
 
   ipodAudio.addEventListener('error', () => {
     const track = INTERVIEWS[ipodState.selectedIndex];
+    if (track && track.fallbackSrc && !ipodState.triedFallback) {
+      ipodState.triedFallback = true;
+      ipodAudio.src = track.fallbackSrc;
+      ipodAudio.load();
+      if (ipodState.view === 'playing') {
+        ipodAudio.play().then(updateIpodPlaybackUI).catch(() => {});
+      }
+      return;
+    }
     if (track && ipodState.view === 'playing') {
-      ipodErrorNote.textContent = `Fails nav atrasts: ${track.src}`;
+      ipodErrorNote.textContent = `Audio fails nav atrasts`;
       ipodErrorNote.hidden = false;
     }
     updateIpodPlaybackUI();
@@ -466,311 +643,140 @@
   });
 
   /* ------------------------------------------------------------------------
-     7. PILNEKRĀNA FOTO APSKATE (LIGHTBOX)
+     8. PILNEKRĀNA FOTO APSKATE (LIGHTBOX + ALL PHOTOS REŽĢIS)
      ------------------------------------------------------------------------ */
   const lightbox = document.getElementById('lightbox');
+  const lightboxSingleStage = document.getElementById('lightbox-single-stage');
+  const lightboxSingleTitle = document.getElementById('lightbox-single-title');
   const lightboxImg = document.getElementById('lightbox-img');
-  const lightboxCaption = document.getElementById('lightbox-caption');
+  const lightboxGridTitle = document.getElementById('lightbox-grid-title');
   const lightboxClose = document.getElementById('lightbox-close');
   const lightboxPrev = document.getElementById('lightbox-prev');
   const lightboxNext = document.getElementById('lightbox-next');
+  const lightboxGridBtn = document.getElementById('lightbox-grid-btn');
+  const lightboxGridView = document.getElementById('lightbox-grid-view');
+  const lightboxGrid = document.getElementById('lightbox-grid');
 
   const photoFrames = Array.from(stage.querySelectorAll('.panel:not([data-is-clone]) .photo-frame'));
+  let allGalleryPhotos = [];
   let activeLightboxIndex = 0;
 
-  function openLightbox(index) {
-    const frame = photoFrames[index];
-    if (!frame) return;
-    activeLightboxIndex = index;
-    const src = frame.dataset.lightboxSrc || '';
-    const caption = frame.dataset.lightboxCaption || '';
+  function filenameFromSrc(src) {
+    if (!src) return 'Fotogrāfija';
+    const base = src.split('/').pop() || src;
+    return base.replace(/\.[^.]+$/, '');
+  }
 
-    lightboxImg.src = src;
-    lightboxImg.alt = caption || 'Skapis fotogrāfija';
-    lightboxCaption.textContent = frame.classList.contains('is-placeholder')
-      ? `${caption} (Pievieno failu: ${src})`
-      : caption;
+  function buildLightboxGrid() {
+    lightboxGrid.innerHTML = '';
+    allGalleryPhotos.forEach((item, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'lightbox-thumb';
+      btn.innerHTML = `<img src="${item.src}" alt="${item.name}" loading="lazy" /><span>${item.name}</span>`;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openLightboxByIndex(idx);
+      });
+      lightboxGrid.appendChild(btn);
+    });
+  }
+
+  function showLightboxGrid() {
+    lightboxSingleStage.hidden = true;
+    lightboxGridView.hidden = false;
+    lightboxGridTitle.textContent = `Visas fotogrāfijas (${allGalleryPhotos.length})`;
+    lightboxGridBtn.classList.add('is-active');
+  }
+
+  function openLightboxByIndex(index) {
+    if (!allGalleryPhotos.length) return;
+    activeLightboxIndex = (index + allGalleryPhotos.length) % allGalleryPhotos.length;
+    const item = allGalleryPhotos[activeLightboxIndex];
+
+    lightboxGridView.hidden = true;
+    lightboxSingleStage.hidden = false;
+    lightboxGridBtn.classList.remove('is-active');
+
+    lightboxImg.src = item.src;
+    lightboxImg.alt = item.name;
+    lightboxSingleTitle.textContent = item.name;
     lightbox.hidden = false;
+    document.body.classList.add('is-lightbox-open');
+  }
+
+  function openLightboxFromFrame(frame) {
+    const src = frame.dataset.lightboxSrc || '';
+    const idx = allGalleryPhotos.findIndex((p) => p.src === src);
+    if (idx >= 0) {
+      openLightboxByIndex(idx);
+    } else {
+      lightboxGridView.hidden = true;
+      lightboxSingleStage.hidden = false;
+      lightboxGridBtn.classList.remove('is-active');
+      lightboxImg.src = src;
+      lightboxImg.alt = filenameFromSrc(src);
+      lightboxSingleTitle.textContent = filenameFromSrc(src);
+      lightbox.hidden = false;
+      document.body.classList.add('is-lightbox-open');
+    }
   }
 
   function closeLightbox() {
     lightbox.hidden = true;
+    document.body.classList.remove('is-lightbox-open');
+    lightboxGridBtn.classList.remove('is-active');
     lightboxImg.removeAttribute('src');
   }
 
   function navigateLightbox(step) {
-    openLightbox((activeLightboxIndex + step + photoFrames.length) % photoFrames.length);
+    openLightboxByIndex(activeLightboxIndex + step);
   }
 
-  photoFrames.forEach((frame, index) => {
+  photoFrames.forEach((frame) => {
     frame.addEventListener('click', (e) => {
       if (state.dragMoved) return;
       e.stopPropagation();
-      openLightbox(index);
+      openLightboxFromFrame(frame);
     });
+  });
+
+  lightboxGridBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (lightboxGridView.hidden) {
+      showLightboxGrid();
+    } else {
+      openLightboxByIndex(activeLightboxIndex);
+    }
   });
 
   lightboxClose.addEventListener('click', closeLightbox);
-  lightboxPrev.addEventListener('click', () => navigateLightbox(-1));
-  lightboxNext.addEventListener('click', () => navigateLightbox(1));
-  lightbox.addEventListener('click', (e) => {
-    if (e.target === lightbox) closeLightbox();
-  });
-
-  /* ------------------------------------------------------------------------
-     8. SCREENSHOT (dev rīks) — visa lente vienā PNG, "skapis" tieši vidū
-        Paneļi 0..8 = Clone 4R, 4L, 3L, 2L, [1], 2R, FOTO10, 3R, 4R
-     ------------------------------------------------------------------------ */
-  const shotBtn = document.getElementById('shot-btn');
-  const SHOT_PANELS = 9;
-
-  function loadScript(src) {
-    return new Promise((resolve, reject) => {
-      const s = document.createElement('script');
-      s.src = src;
-      s.onload = resolve;
-      s.onerror = () => reject(new Error(`Neizdevās ielādēt ${src}`));
-      document.head.appendChild(s);
-    });
-  }
-
-  async function takeScreenshot() {
-    shotBtn.disabled = true;
-    shotBtn.textContent = 'RENDERING...';
-    try {
-      if (!window.html2canvas) {
-        await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
-      }
-
-      const imgs = Array.from(stage.querySelectorAll('img'));
-      imgs.forEach((img) => { img.loading = 'eager'; });
-      await Promise.all(
-        imgs.map((img) => img.complete ? null : new Promise((done) => {
-          img.addEventListener('load', done, { once: true });
-          img.addEventListener('error', done, { once: true });
-        }))
-      );
-
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-      const scale = Math.min(window.devicePixelRatio || 1, 16000 / (vw * SHOT_PANELS));
-
-      const canvas = await window.html2canvas(stage, {
-        x: 0,
-        y: 0,
-        width: vw * SHOT_PANELS,
-        height: vh,
-        scale,
-        useCORS: true,
-        logging: false,
-        backgroundColor: '#00f01c',
-        onclone: (doc) => {
-          doc.getElementById('stage').style.transform = 'none';
-          [doc.documentElement, doc.body, doc.getElementById('viewport')].forEach((el) => {
-            el.style.overflow = 'visible';
-          });
-          doc.querySelectorAll('img').forEach((img) => { img.loading = 'eager'; });
-          doc.body.classList.remove('is-editing');
-        },
-      });
-
-      canvas.toBlob((blob) => {
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = `skapis-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.png`;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-      }, 'image/png');
-    } catch (err) {
-      console.error(err);
-      shotBtn.textContent = 'ERROR (console)';
-      shotBtn.disabled = false;
-      return;
-    }
-    shotBtn.textContent = 'SCREENSHOT';
-    shotBtn.disabled = false;
-  }
-
-  shotBtn.addEventListener('click', takeScreenshot);
-
-  /* ------------------------------------------------------------------------
-     9. IZKĀRTOJUMA REDAKTORS — velc elementus, velc sarkano stūri mērogam.
-        Pozīcijas glabājas localStorage; COPY nokopē JSON, ko ieliec DEFAULT_LAYOUT.
-     ------------------------------------------------------------------------ */
-  const MOVABLE = '.media-frame, .multi-slot, .text-block, .short-caption, .ipod-stage';
-  const LAYOUT_KEY = 'skapis-layout-v4';
-  const DEFAULT_LAYOUT = {
-    '3L:0': { x: -0.0024, y: -0.0099, s: 1 },
-    '2L:0': { x: -0.025, y: 0.1495, s: 1.707 },
-    '2L:1': { x: 0.1231, y: 0.0098, s: 1 },
-    '2L:2': { x: 0.3961, y: 0.0031, s: 1.189 },
-    '2L:3': { x: 0.0582, y: -0.1843, s: 1.02 },
-    '2L:4': { x: -0.0948, y: 0.1103, s: 0.844 },
-    '2L:5': { x: 0.2838, y: -0.0188, s: 0.959 },
-    '2L:6': { x: 0.403, y: 0.034, s: 1.29 },
-    '2R:0': { x: -0.0686, y: -0.0083, s: 1 },
-    '2R:1': { x: -0.0345, y: -0.0061, s: 1 },
-    '2R:2': { x: -0.1249, y: 0.4622, s: 1 },
-    '2R:3': { x: -0.1439, y: -0.0211, s: 1 },
-    '2R:4': { x: 0.0434, y: -0.0454, s: 1 },
-    'FOTO10:0': { x: -0.1243, y: -0.0174, s: 1 },
-    '3R:0': { x: -0.1483, y: 0.071, s: 1.125 },
-    '3R:1': { x: -0.1207, y: 0.0711, s: 1.125 },
-    '3R:2': { x: -0.1451, y: 0.1971, s: 1.146 },
-    '3R:3': { x: -0.1124, y: 0.1972, s: 1.141 },
-    '3R:4': { x: 0.5409, y: -0.1187, s: 1.153 },
-    '3R:5': { x: 0.2212, y: -0.5597, s: 1.127 },
-    '3R:6': { x: 0.263, y: 0.2697, s: 1 },
-    '3R:7': { x: 0.2618, y: 0.0619, s: 1 },
-    '3R:8': { x: 0.2618, y: -0.1488, s: 1 },
-    '4R:0': { x: 0.4898, y: -0.1367, s: 1 },
-    '4R:1': { x: 0.4894, y: -0.0029, s: 1 },
-    '4R:2': { x: 0.4898, y: 0.1284, s: 1 },
-    '4R:3': { x: -0.2781, y: -0.0001, s: 0.681 },
-  };
-
-  function cloneLayout(src) {
-    return Object.fromEntries(Object.entries(src).map(([k, v]) => [k, { ...v }]));
-  }
-
-  let layout = cloneLayout(DEFAULT_LAYOUT);
-  try {
-    localStorage.removeItem('skapis-layout-v1');
-    localStorage.removeItem('skapis-layout-v2');
-    localStorage.removeItem('skapis-layout-v3');
-    const saved = JSON.parse(localStorage.getItem(LAYOUT_KEY) || '{}');
-    Object.entries(saved).forEach(([k, v]) => {
-      layout[k] = { ...v };
-    });
-  } catch (err) { /* nav pieejams */ }
-
-  stage.querySelectorAll('.panel').forEach((panel) => {
-    panel.querySelectorAll(MOVABLE).forEach((el, i) => {
-      el.dataset.mid = `${panel.dataset.panel}:${i}`;
-    });
-  });
-
-  function applyItem(mid) {
-    const v = layout[mid] || {};
-    stage.querySelectorAll(`[data-mid="${mid}"]`).forEach((el) => {
-      el.style.setProperty('--mx', v.x || 0);
-      el.style.setProperty('--my', v.y || 0);
-      el.style.setProperty('--ms', v.s || 1);
-    });
-  }
-
-  function saveLayout() {
-    try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout)); } catch (err) { /* nav pieejams */ }
-  }
-
-  Object.keys(layout).forEach(applyItem);
-
-  const editBtn = document.getElementById('edit-btn');
-  const copyBtn = document.getElementById('copy-btn');
-  const resetBtn = document.getElementById('reset-btn');
-  const handle = document.createElement('i');
-  handle.className = 'edit-handle';
-  let editing = false;
-  let selected = null;
-  let op = null;
-
-  function select(el) {
-    if (selected) selected.classList.remove('is-selected');
-    handle.remove();
-    selected = el;
-    if (el) {
-      el.classList.add('is-selected');
-      el.appendChild(handle);
-    }
-  }
-
-  function setEditing(on) {
-    editing = on;
-    document.body.classList.toggle('is-editing', on);
-    editBtn.textContent = on ? 'EDIT: ON' : 'EDIT';
-    if (!on) select(null);
-  }
-
-  stage.addEventListener('pointerdown', (e) => {
-    if (!editing) return;
-    const resize = e.target === handle;
-    const el = resize ? selected : e.target.closest(MOVABLE);
-    if (!el || !el.dataset.mid) return;
-    e.preventDefault();
+  lightboxPrev.addEventListener('click', (e) => {
     e.stopPropagation();
-    select(el);
-    const cur = layout[el.dataset.mid] || { x: 0, y: 0, s: 1 };
-    const r = el.getBoundingClientRect();
-    op = {
-      el, resize, sx: e.clientX, sy: e.clientY, x: cur.x || 0, y: cur.y || 0, s: cur.s || 1,
-      cx: r.left + r.width / 2, cy: r.top + r.height / 2,
-    };
-    op.d0 = Math.hypot(e.clientX - op.cx, e.clientY - op.cy) || 1;
-    el.classList.add('is-moving');
-  }, true);
-
-  // rediģēšanas laikā klikšķi (lightbox, iPod pogas) nedarbojas
-  stage.addEventListener('click', (e) => {
-    if (editing && e.target.closest(`${MOVABLE}, .edit-handle`)) {
-      e.preventDefault();
-      e.stopPropagation();
-    }
-  }, true);
-
-  window.addEventListener('pointermove', (e) => {
-    if (!op) return;
-    const mid = op.el.dataset.mid;
-    const cur = layout[mid] || (layout[mid] = { x: 0, y: 0, s: 1 });
-    if (op.resize) {
-      const d = Math.hypot(e.clientX - op.cx, e.clientY - op.cy);
-      cur.s = Math.min(6, Math.max(0.15, +((op.s * d) / op.d0).toFixed(3)));
-    } else {
-      cur.x = +(op.x + (e.clientX - op.sx) / window.innerWidth).toFixed(4);
-      cur.y = +(op.y + (e.clientY - op.sy) / window.innerHeight).toFixed(4);
-    }
-    applyItem(mid);
+    navigateLightbox(-1);
   });
-
-  function endEdit() {
-    if (!op) return;
-    op.el.classList.remove('is-moving');
-    op = null;
-    saveLayout();
-  }
-  window.addEventListener('pointerup', endEdit);
-  window.addEventListener('pointercancel', endEdit);
-
-  editBtn.addEventListener('click', () => setEditing(!editing));
-
-  copyBtn.addEventListener('click', () => {
-    const json = JSON.stringify(layout, null, 1);
-    const done = () => {
-      copyBtn.textContent = 'COPIED';
-      setTimeout(() => { copyBtn.textContent = 'COPY'; }, 1200);
-    };
-    if (navigator.clipboard) navigator.clipboard.writeText(json).then(done, () => window.prompt('Kopē:', json));
-    else window.prompt('Kopē:', json);
+  lightboxNext.addEventListener('click', (e) => {
+    e.stopPropagation();
+    navigateLightbox(1);
   });
-
-  resetBtn.addEventListener('click', () => {
-    if (!window.confirm('Atiestatīt visu izkārtojumu?')) return;
-    const old = Object.keys(layout);
-    layout = cloneLayout(DEFAULT_LAYOUT);
-    try { localStorage.removeItem(LAYOUT_KEY); } catch (err) { /* nav pieejams */ }
-    old.concat(Object.keys(layout)).forEach(applyItem);
+  lightbox.addEventListener('click', (e) => {
+    if (e.target === lightbox || e.target === lightboxSingleStage) closeLightbox();
   });
 
   /* ------------------------------------------------------------------------
-     10. DINAMISKĀ FOTO MAIŅA (foto-01..foto-41)
-         - Parastie rāmji: nejauša secība bez atkārtojumiem, mainās ~ik 5s (nesinhroni)
-         - FOTO 10 rāmis: tikai foto-04, foto-13, foto-36 ik pēc 4s
+     9. DINAMISKĀ FOTO MAIŅA (foto-01..foto-41 no Cloudinary)
+        - Tiešā, ilgā crossfade pārklāšanās (1.4s)
+        - Nejaušs ilgums 2s–8s, mediāna (5s) visbiežākā (Bates n=3)
      ------------------------------------------------------------------------ */
   const PHOTO_COUNT = 41;
   const FRAME10_PHOTOS = [4, 13, 36];
   const REGULAR_PHOTOS = Array.from({ length: PHOTO_COUNT }, (_, i) => i + 1)
     .filter((n) => !FRAME10_PHOTOS.includes(n));
-  const FRAME10_INTERVAL_MS = 4000;
-  const REGULAR_INTERVAL_MS = 5000;
+
+  function randomDurationMs() {
+    const bell = (Math.random() + Math.random() + Math.random()) / 3;
+    return Math.round(2000 + bell * 6000);
+  }
 
   function probeImage(url) {
     return new Promise((resolve) => {
@@ -782,7 +788,12 @@
   }
 
   async function detectPhotoSource() {
-    const dirs = ['assets/photos', 'photos'];
+    const dirs = [
+      CLOUD_IMG,
+      `${CLOUD_IMG}/skapis/assets/photos`,
+      `${CLOUD_IMG}/assets/photos`,
+      'assets/photos',
+    ];
     const exts = ['avif', 'webp', 'jpg', 'jpeg', 'png'];
     for (const dir of dirs) {
       const results = await Promise.all(
@@ -791,7 +802,7 @@
       const match = results.find((r) => r.ok);
       if (match) return match;
     }
-    return { dir: 'assets/photos', ext: 'avif' };
+    return { dir: CLOUD_IMG, ext: 'avif' };
   }
 
   function shuffle(list) {
@@ -803,32 +814,60 @@
     return arr;
   }
 
+  function getMatchingFrames(frame) {
+    const mid = frame.dataset.mid;
+    return mid ? Array.from(stage.querySelectorAll(`[data-mid="${mid}"]`)) : [frame];
+  }
+
   function setFrameImageImmediate(frame, url) {
-    const img = frame.querySelector('.media-slot > img');
-    if (!img) return;
-    img.loading = 'eager';
-    img.style.transition = 'opacity 0.35s ease';
-    img.src = url;
-    frame.dataset.lightboxSrc = url;
-    if (img.complete && img.naturalWidth > 0) {
-      frame.classList.remove('is-placeholder');
-    }
+    getMatchingFrames(frame).forEach((target) => {
+      const img = target.querySelector('.media-slot > img:not(.crossfade-next)');
+      if (!img) return;
+      img.loading = 'eager';
+      img.src = url;
+      target.dataset.lightboxSrc = url;
+      if (img.complete && img.naturalWidth > 0) {
+        target.classList.remove('is-placeholder');
+      }
+    });
+  }
+
+  function swapSingleFrame(target, url) {
+    const slot = target.querySelector('.media-slot');
+    const baseImg = slot?.querySelector('img:not(.crossfade-next)');
+    if (!slot || !baseImg) return;
+
+    slot.querySelectorAll('.crossfade-next').forEach((old) => old.remove());
+
+    const overlay = document.createElement('img');
+    overlay.className = 'crossfade-next';
+    overlay.src = url;
+    overlay.alt = baseImg.alt;
+    slot.appendChild(overlay);
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        overlay.style.opacity = '1';
+      });
+    });
+
+    const finish = () => {
+      baseImg.src = url;
+      target.dataset.lightboxSrc = url;
+      target.classList.remove('is-placeholder');
+      overlay.remove();
+    };
+
+    overlay.addEventListener('transitionend', finish, { once: true });
+    setTimeout(() => {
+      if (overlay.isConnected) finish();
+    }, 1600);
   }
 
   function swapFramePhoto(frame, url) {
-    const img = frame.querySelector('.media-slot > img');
-    if (!img) return;
     const preload = new Image();
     preload.onload = () => {
-      img.style.opacity = '0';
-      setTimeout(() => {
-        img.src = url;
-        frame.dataset.lightboxSrc = url;
-        frame.classList.remove('is-placeholder');
-        requestAnimationFrame(() => {
-          img.style.opacity = '';
-        });
-      }, 220);
+      getMatchingFrames(frame).forEach((target) => swapSingleFrame(target, url));
     };
     preload.src = url;
   }
@@ -836,6 +875,13 @@
   async function startPhotoRotation() {
     const { dir, ext } = await detectPhotoSource();
     const toUrl = (n) => `${dir}/foto-${String(n).padStart(2, '0')}.${ext}`;
+
+    allGalleryPhotos = Array.from({ length: PHOTO_COUNT }, (_, i) => {
+      const num = i + 1;
+      const padded = String(num).padStart(2, '0');
+      return { src: toUrl(num), name: `foto-${padded}` };
+    });
+    buildLightboxGrid();
 
     const frame10 = photoFrames.find((f) => f.classList.contains('frame-foto10-hero'));
     const regularFrames = photoFrames.filter((f) => f !== frame10);
@@ -849,11 +895,11 @@
       setFrameImageImmediate(frame, toUrl(num));
     });
 
-    // Katram rāmim savs nesinhronizēts taimeris (~5s ar nelielu nejaušu nobīdi)
+    // Katram rāmim savs nejaušais taimeris (2s–8s, mediāna 5s visbiežākā)
     regularFrames.forEach((frame) => {
       const scheduleNext = (delay) => {
         setTimeout(() => {
-          if (!document.hidden && !editing && lightbox.hidden) {
+          if (!document.hidden && lightbox.hidden) {
             const inUse = new Set(activeRegular.values());
             const available = REGULAR_PHOTOS.filter((n) => !inUse.has(n));
             if (available.length > 0) {
@@ -862,24 +908,29 @@
               swapFramePhoto(frame, toUrl(nextNum));
             }
           }
-          const jitter = (Math.random() - 0.5) * 1000;
-          scheduleNext(REGULAR_INTERVAL_MS + jitter);
+          scheduleNext(randomDurationMs());
         }, delay);
       };
 
-      const firstDelay = 800 + Math.random() * (REGULAR_INTERVAL_MS - 800);
-      scheduleNext(firstDelay);
+      scheduleNext(randomDurationMs());
     });
 
-    // 2. FOTO 10 rāmis: tikai foto-04, foto-13, foto-36 ik pēc 4 sekundēm
+    // 2. FOTO 10 rāmis: tikai foto-04, foto-13, foto-36 (arī 2s–8s mediān-svērts ilgums)
     if (frame10) {
       let f10Idx = 0;
       setFrameImageImmediate(frame10, toUrl(FRAME10_PHOTOS[f10Idx]));
-      setInterval(() => {
-        if (document.hidden || editing || !lightbox.hidden) return;
-        f10Idx = (f10Idx + 1) % FRAME10_PHOTOS.length;
-        swapFramePhoto(frame10, toUrl(FRAME10_PHOTOS[f10Idx]));
-      }, FRAME10_INTERVAL_MS);
+
+      const scheduleF10 = () => {
+        setTimeout(() => {
+          if (!document.hidden && lightbox.hidden) {
+            f10Idx = (f10Idx + 1) % FRAME10_PHOTOS.length;
+            swapFramePhoto(frame10, toUrl(FRAME10_PHOTOS[f10Idx]));
+          }
+          scheduleF10();
+        }, randomDurationMs());
+      };
+
+      scheduleF10();
     }
   }
 
@@ -887,6 +938,7 @@
      INICIALIZĀCIJA
      ------------------------------------------------------------------------ */
   function fitAperture(png, host) {
+    if (host.classList.contains('frame-camcorder')) return;
     try {
       const W = 400;
       const H = Math.round((W * png.naturalHeight) / png.naturalWidth);
@@ -935,7 +987,7 @@
 
       const bw = bx1 - bx0 + 1;
       const bh = by1 - by0 + 1;
-      const pad = 1;
+      const pad = 2.2;
       const pct = (v) => `${v.toFixed(3)}%`;
       const set = (k, v) => host.style.setProperty(k, v);
       set('--ar', (bw / bh).toFixed(4));
@@ -970,8 +1022,10 @@
     viewport.scrollTop = 0;
   });
 
+  setupCloudinaryFallbacks();
   setupFrameRatios();
   setupMediaPlaceholders();
+  setupVideoControls();
   startPhotoRotation();
   renderIpodMenu();
   updateMusicButtonUI();
