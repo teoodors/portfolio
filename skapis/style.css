@@ -239,10 +239,10 @@ body.is-lightbox-open .lightbox-pill {
 
 /* Camcorder bez ēnas + video tieši LCD ekrāna iekšpusē */
 .frame-camcorder {
-  --in-t: 34%;
-  --in-r: 52.5%;
-  --in-b: 35%;
-  --in-l: 14%;
+  --in-t: 35%;
+  --in-r: 53%;
+  --in-b: 37.5%;
+  --in-l: 16.5%;
 }
 
 .frame-camcorder .frame-png {
@@ -251,7 +251,13 @@ body.is-lightbox-open .lightbox-pill {
 
 .frame-camcorder .media-slot {
   border-radius: 2px;
-  background: #080808;
+  background: #000;
+}
+
+.frame-camcorder .media-slot > video {
+  object-fit: contain;
+  cursor: default;
+  pointer-events: none;
 }
 
 .media-slot {
@@ -306,12 +312,6 @@ body.is-lightbox-open .lightbox-pill {
   backdrop-filter: blur(4px);
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
   transition: opacity 0.25s ease, transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
-}
-
-.frame-camcorder .video-play-btn {
-  width: 56px;
-  height: 56px;
-  border-width: 2.5px;
 }
 
 .video-play-btn svg {

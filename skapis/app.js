@@ -115,6 +115,9 @@
         el.src = el.dataset.fallback;
         if (el.tagName === 'VIDEO' || el.tagName === 'AUDIO') {
           el.load();
+          if (el.autoplay) {
+            el.play().catch(() => {});
+          }
           if (el === bgMusic && state.bgMusicEnabled) {
             bgMusic.play().then(updateMusicButtonUI).catch(() => {});
           }
@@ -201,6 +204,7 @@
 
   function setupVideoControls() {
     stage.querySelectorAll('.panel:not([data-is-clone]) .video-frame').forEach((frame) => {
+      if (frame.classList.contains('frame-camcorder')) return;
       const video = frame.querySelector('video');
       const playBtn = frame.querySelector('.video-play-btn');
       const fsBtn = frame.querySelector('.video-fs-btn');
@@ -248,6 +252,13 @@
       if (fsEl && fsEl.hasAttribute && fsEl.hasAttribute('data-no-fullscreen')) {
         document.exitFullscreen().catch(() => {});
       }
+    });
+
+    /* Automātiskā cikla video (camcorder + tā klons) */
+    stage.querySelectorAll('.ambient-video').forEach((video) => {
+      video.muted = true;
+      video.loop = true;
+      video.play().catch(() => {});
     });
   }
 
