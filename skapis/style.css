@@ -239,10 +239,10 @@ body.is-lightbox-open .lightbox-pill {
 
 /* Camcorder bez ēnas + video tieši LCD ekrāna iekšpusē */
 .frame-camcorder {
-  --in-t: 35%;
-  --in-r: 53%;
-  --in-b: 37.5%;
-  --in-l: 16.5%;
+  --in-t: 33.2%;
+  --in-r: 52.2%;
+  --in-b: 35.8%;
+  --in-l: 15.8%;
 }
 
 .frame-camcorder .frame-png {
@@ -255,7 +255,7 @@ body.is-lightbox-open .lightbox-pill {
 }
 
 .frame-camcorder .media-slot > video {
-  object-fit: contain;
+  object-fit: cover;
   cursor: default;
   pointer-events: none;
 }

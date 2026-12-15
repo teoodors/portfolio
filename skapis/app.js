@@ -178,7 +178,9 @@
       img.addEventListener('error', mark);
       img.addEventListener('load', clear);
 
-      if (img.complete && img.naturalWidth === 0) {
+      if (!img.getAttribute('src')) {
+        mark();
+      } else if (img.complete && img.naturalWidth === 0) {
         mark();
       } else if (img.complete && img.naturalWidth > 0) {
         clear();
@@ -628,7 +630,7 @@
       return;
     }
     if (track && ipodState.view === 'playing') {
-      ipodErrorNote.textContent = `Audio fails nav atrasts`;
+      ipodErrorNote.textContent = 'Audio fails nav atrasts';
       ipodErrorNote.hidden = false;
     }
     updateIpodPlaybackUI();
@@ -674,8 +676,12 @@
 
   function filenameFromSrc(src) {
     if (!src) return 'Fotogrāfija';
-    const base = src.split('/').pop() || src;
-    return base.replace(/\.[^.]+$/, '');
+    const raw = src.split('/').pop() || src;
+    try {
+      return decodeURIComponent(raw).replace(/\.[^.]+$/, '');
+    } catch (err) {
+      return raw.replace(/\.[^.]+$/, '');
+    }
   }
 
   function buildLightboxGrid() {
@@ -684,7 +690,16 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'lightbox-thumb';
-      btn.innerHTML = `<img src="${item.src}" alt="${item.name}" loading="lazy" /><span>${item.name}</span>`;
+
+      const img = document.createElement('img');
+      img.src = item.src;
+      img.alt = item.name;
+      img.loading = 'lazy';
+
+      const label = document.createElement('span');
+      label.textContent = item.name;
+
+      btn.append(img, label);
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         openLightboxByIndex(idx);
@@ -721,13 +736,14 @@
     const idx = allGalleryPhotos.findIndex((p) => p.src === src);
     if (idx >= 0) {
       openLightboxByIndex(idx);
-    } else {
+    } else if (src) {
+      const title = frame.dataset.lightboxTitle || filenameFromSrc(src);
       lightboxGridView.hidden = true;
       lightboxSingleStage.hidden = false;
       lightboxGridBtn.classList.remove('is-active');
       lightboxImg.src = src;
-      lightboxImg.alt = filenameFromSrc(src);
-      lightboxSingleTitle.textContent = filenameFromSrc(src);
+      lightboxImg.alt = title;
+      lightboxSingleTitle.textContent = title;
       lightbox.hidden = false;
       document.body.classList.add('is-lightbox-open');
     }
@@ -775,14 +791,88 @@
   });
 
   /* ------------------------------------------------------------------------
-     9. DINAMISKĀ FOTO MAIŅA (foto-01..foto-41 no Cloudinary)
+     9. DINAMISKĀ FOTO MAIŅA (65 JPG no Cloudinary — faila nosaukums = virsraksts)
         - Tiešā, ilgā crossfade pārklāšanās (1.4s)
         - Nejaušs ilgums 2s–8s, mediāna (5s) visbiežākā (Bates n=3)
      ------------------------------------------------------------------------ */
-  const PHOTO_COUNT = 41;
-  const FRAME10_PHOTOS = [4, 13, 36];
-  const REGULAR_PHOTOS = Array.from({ length: PHOTO_COUNT }, (_, i) => i + 1)
-    .filter((n) => !FRAME10_PHOTOS.includes(n));
+  const PHOTO_NAMES = [
+    'Aiz pults',
+    'Atspīdums no griestiem',
+    'Diskobumba',
+    'DRAG',
+    'Dūmu plīvurā',
+    'Ēnas uz skatuves',
+    'Gaismas akcenti',
+    'Kad nepietiek ar acīm',
+    'Kad sākas priekšnesums',
+    'Kad zāle pilna',
+    'Kadrā',
+    'Kautkur starp violeto un sarkano',
+    'Kustība',
+    'Kustības ēna',
+    'Lampa tuvplānā',
+    'Mirklis starp dejām',
+    'Miso Delicious',
+    'Naksnīgais pagalms',
+    'Nakts kulminācija',
+    'Neona profils',
+    'Neona stūris',
+    'Noķerta starp dejām',
+    'pārliecība līdz griestiem',
+    'Pie bāra sienas',
+    'Pie pults tumsā',
+    'Pie viena galdiņa',
+    'Pirmie vārdi mikrofoā',
+    'Pretī gaismai',
+    'Pūlī',
+    'Reibonis',
+    'Ritms starp dūmiem',
+    'Rokas gaisā',
+    'Rozā sprādziens',
+    'Rozā virpulī',
+    'Sarkanā krēslā',
+    'Sarkanā miglā',
+    'Sarkanajos staros',
+    'Sarunas',
+    'Simbols tumsā',
+    'Skapis',
+    'Skapja terase',
+    'Skapja zīme',
+    'Skatiens augšup',
+    'Skatiens no pūļa',
+    'Skatuves deja',
+    'Skatuves pārsteigums',
+    'Šodien šitā',
+    'Šovs pilnā sparā',
+    'Spilgtākais mirklis',
+    'Spoguļa atspulgā',
+    'Staram pa vidu',
+    'Starp purpuru un sārtu',
+    'Trīs pret visu zāli',
+    'Tumsas klusumā',
+    'Uzmanības centrā',
+    'Vadot vakaru',
+    'Vakara izskaņā',
+    'Vakara kompānija',
+    'Vakara noskaņa',
+    'Vienā vilnī',
+    'Zaļais neons',
+    'Zaļajā gaismā',
+    'Zelta staros',
+    'Zem zaļā S',
+  ];
+
+  /* Ja vēlies FOTO 10 panorāmas rāmī rādīt tikai konkrētas bildes, ieraksti to nosaukumus šeit: */
+  const FRAME10_PHOTOS = [];
+
+  const PHOTO_ENCODERS = [
+    (name) => encodeURIComponent(name.replace(/ /g, '_')),
+    (name) => encodeURIComponent(name),
+    (name) => encodeURIComponent(name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ /g, '_')),
+    (name) => encodeURIComponent(name.normalize('NFD').replace(/[\u0300-\u036f]/g, '')),
+    (name) => name.replace(/[^a-zA-Z0-9._-]+/g, '_').replace(/^_+|_+$/g, ''),
+    (name) => name.replace(/[^a-zA-Z0-9._-]+/g, '_'),
+  ];
 
   function randomDurationMs() {
     const bell = (Math.random() + Math.random() + Math.random()) / 3;
@@ -805,15 +895,27 @@
       `${CLOUD_IMG}/assets/photos`,
       'assets/photos',
     ];
-    const exts = ['avif', 'webp', 'jpg', 'jpeg', 'png'];
-    for (const dir of dirs) {
-      const results = await Promise.all(
-        exts.map(async (ext) => ({ dir, ext, ok: await probeImage(`${dir}/foto-01.${ext}`) }))
-      );
-      const match = results.find((r) => r.ok);
-      if (match) return match;
+    const exts = ['jpg', 'jpeg', 'webp', 'avif'];
+    const sampleNames = ['Dūmu plīvurā', 'Aiz pults', 'Diskobumba'];
+
+    for (const sample of sampleNames) {
+      for (const dir of dirs) {
+        for (const ext of exts) {
+          const results = await Promise.all(
+            PHOTO_ENCODERS.map(async (encode) => ({
+              dir,
+              ext,
+              encode,
+              ok: await probeImage(`${dir}/${encode(sample)}.${ext}`),
+            }))
+          );
+          const match = results.find((r) => r.ok);
+          if (match) return match;
+        }
+      }
     }
-    return { dir: CLOUD_IMG, ext: 'avif' };
+
+    return { dir: CLOUD_IMG, ext: 'jpg', encode: PHOTO_ENCODERS[0] };
   }
 
   function shuffle(list) {
@@ -830,20 +932,22 @@
     return mid ? Array.from(stage.querySelectorAll(`[data-mid="${mid}"]`)) : [frame];
   }
 
-  function setFrameImageImmediate(frame, url) {
+  function setFrameImageImmediate(frame, photo) {
     getMatchingFrames(frame).forEach((target) => {
       const img = target.querySelector('.media-slot > img:not(.crossfade-next)');
       if (!img) return;
       img.loading = 'eager';
-      img.src = url;
-      target.dataset.lightboxSrc = url;
+      img.src = photo.src;
+      img.alt = photo.name;
+      target.dataset.lightboxSrc = photo.src;
+      target.dataset.lightboxTitle = photo.name;
       if (img.complete && img.naturalWidth > 0) {
         target.classList.remove('is-placeholder');
       }
     });
   }
 
-  function swapSingleFrame(target, url) {
+  function swapSingleFrame(target, photo) {
     const slot = target.querySelector('.media-slot');
     const baseImg = slot?.querySelector('img:not(.crossfade-next)');
     if (!slot || !baseImg) return;
@@ -852,8 +956,8 @@
 
     const overlay = document.createElement('img');
     overlay.className = 'crossfade-next';
-    overlay.src = url;
-    overlay.alt = baseImg.alt;
+    overlay.src = photo.src;
+    overlay.alt = photo.name;
     slot.appendChild(overlay);
 
     requestAnimationFrame(() => {
@@ -863,8 +967,10 @@
     });
 
     const finish = () => {
-      baseImg.src = url;
-      target.dataset.lightboxSrc = url;
+      baseImg.src = photo.src;
+      baseImg.alt = photo.name;
+      target.dataset.lightboxSrc = photo.src;
+      target.dataset.lightboxTitle = photo.name;
       target.classList.remove('is-placeholder');
       overlay.remove();
     };
@@ -875,35 +981,39 @@
     }, 1600);
   }
 
-  function swapFramePhoto(frame, url) {
+  function swapFramePhoto(frame, photo) {
     const preload = new Image();
     preload.onload = () => {
-      getMatchingFrames(frame).forEach((target) => swapSingleFrame(target, url));
+      getMatchingFrames(frame).forEach((target) => swapSingleFrame(target, photo));
     };
-    preload.src = url;
+    preload.src = photo.src;
   }
 
   async function startPhotoRotation() {
-    const { dir, ext } = await detectPhotoSource();
-    const toUrl = (n) => `${dir}/foto-${String(n).padStart(2, '0')}.${ext}`;
+    const { dir, ext, encode } = await detectPhotoSource();
+    const toPhoto = (name) => ({ name, src: `${dir}/${encode(name)}.${ext}` });
 
-    allGalleryPhotos = Array.from({ length: PHOTO_COUNT }, (_, i) => {
-      const num = i + 1;
-      const padded = String(num).padStart(2, '0');
-      return { src: toUrl(num), name: `foto-${padded}` };
-    });
+    allGalleryPhotos = PHOTO_NAMES.map(toPhoto);
     buildLightboxGrid();
 
     const frame10 = photoFrames.find((f) => f.classList.contains('frame-foto10-hero'));
-    const regularFrames = photoFrames.filter((f) => f !== frame10);
+    const hasCustomF10 = FRAME10_PHOTOS.length > 0 && frame10;
+    const f10Set = new Set(FRAME10_PHOTOS);
 
-    // 1. Parastie 16 rāmji: sākuma attēli bez dublikātiem
+    const regularFrames = hasCustomF10
+      ? photoFrames.filter((f) => f !== frame10)
+      : photoFrames;
+    const regularPool = hasCustomF10
+      ? allGalleryPhotos.filter((p) => !f10Set.has(p.name))
+      : allGalleryPhotos;
+
+    // 1. Foto rāmji: sākuma attēli bez dublikātiem
     const activeRegular = new Map();
-    const initialPool = shuffle(REGULAR_PHOTOS);
+    const initialPool = shuffle(regularPool);
     regularFrames.forEach((frame, idx) => {
-      const num = initialPool[idx % initialPool.length];
-      activeRegular.set(frame, num);
-      setFrameImageImmediate(frame, toUrl(num));
+      const photo = initialPool[idx % initialPool.length];
+      activeRegular.set(frame, photo.name);
+      setFrameImageImmediate(frame, photo);
     });
 
     // Katram rāmim savs nejaušais taimeris (2s–8s, mediāna 5s visbiežākā)
@@ -912,11 +1022,11 @@
         setTimeout(() => {
           if (!document.hidden && lightbox.hidden) {
             const inUse = new Set(activeRegular.values());
-            const available = REGULAR_PHOTOS.filter((n) => !inUse.has(n));
+            const available = regularPool.filter((p) => !inUse.has(p.name));
             if (available.length > 0) {
-              const nextNum = available[Math.floor(Math.random() * available.length)];
-              activeRegular.set(frame, nextNum);
-              swapFramePhoto(frame, toUrl(nextNum));
+              const nextPhoto = available[Math.floor(Math.random() * available.length)];
+              activeRegular.set(frame, nextPhoto.name);
+              swapFramePhoto(frame, nextPhoto);
             }
           }
           scheduleNext(randomDurationMs());
@@ -926,16 +1036,17 @@
       scheduleNext(randomDurationMs());
     });
 
-    // 2. FOTO 10 rāmis: tikai foto-04, foto-13, foto-36 (arī 2s–8s mediān-svērts ilgums)
-    if (frame10) {
+    // 2. Pēc izvēles: atsevišķs cikls FOTO 10 panorāmas rāmim
+    if (hasCustomF10) {
+      const f10Photos = FRAME10_PHOTOS.map(toPhoto);
       let f10Idx = 0;
-      setFrameImageImmediate(frame10, toUrl(FRAME10_PHOTOS[f10Idx]));
+      setFrameImageImmediate(frame10, f10Photos[f10Idx]);
 
       const scheduleF10 = () => {
         setTimeout(() => {
           if (!document.hidden && lightbox.hidden) {
-            f10Idx = (f10Idx + 1) % FRAME10_PHOTOS.length;
-            swapFramePhoto(frame10, toUrl(FRAME10_PHOTOS[f10Idx]));
+            f10Idx = (f10Idx + 1) % f10Photos.length;
+            swapFramePhoto(frame10, f10Photos[f10Idx]);
           }
           scheduleF10();
         }, randomDurationMs());
@@ -948,8 +1059,126 @@
   /* ------------------------------------------------------------------------
      INICIALIZĀCIJA
      ------------------------------------------------------------------------ */
+  function fitCamcorderAperture(png, host) {
+    try {
+      const W = 600;
+      const H = Math.round((W * png.naturalHeight) / png.naturalWidth);
+      if (!W || !H) return;
+      const cv = document.createElement('canvas');
+      cv.width = W;
+      cv.height = H;
+      const ctx = cv.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(png, 0, 0, W, H);
+      const a = ctx.getImageData(0, 0, W, H).data;
+      const isTransparent = (idx) => a[idx * 4 + 3] < 160;
+
+      const visited = new Uint8Array(W * H);
+      const queue = new Int32Array(W * H);
+      let head = 0;
+      let tail = 0;
+
+      const pushBorder = (x, y) => {
+        const idx = y * W + x;
+        if (!visited[idx] && isTransparent(idx)) {
+          visited[idx] = 1;
+          queue[tail++] = idx;
+        }
+      };
+
+      for (let x = 0; x < W; x++) {
+        pushBorder(x, 0);
+        pushBorder(x, H - 1);
+      }
+      for (let y = 1; y < H - 1; y++) {
+        pushBorder(0, y);
+        pushBorder(W - 1, y);
+      }
+
+      while (head < tail) {
+        const idx = queue[head++];
+        const x = idx % W;
+        const y = (idx / W) | 0;
+        if (x > 0) {
+          const n = idx - 1;
+          if (!visited[n] && isTransparent(n)) { visited[n] = 1; queue[tail++] = n; }
+        }
+        if (x + 1 < W) {
+          const n = idx + 1;
+          if (!visited[n] && isTransparent(n)) { visited[n] = 1; queue[tail++] = n; }
+        }
+        if (y > 0) {
+          const n = idx - W;
+          if (!visited[n] && isTransparent(n)) { visited[n] = 1; queue[tail++] = n; }
+        }
+        if (y + 1 < H) {
+          const n = idx + W;
+          if (!visited[n] && isTransparent(n)) { visited[n] = 1; queue[tail++] = n; }
+        }
+      }
+
+      let bestCount = 0;
+      let bestBox = null;
+
+      for (let start = 0; start < W * H; start++) {
+        if (visited[start] || !isTransparent(start)) continue;
+
+        head = 0;
+        tail = 0;
+        visited[start] = 1;
+        queue[tail++] = start;
+
+        let x0 = W, x1 = 0, y0 = H, y1 = 0;
+        while (head < tail) {
+          const idx = queue[head++];
+          const x = idx % W;
+          const y = (idx / W) | 0;
+          if (x < x0) x0 = x;
+          if (x > x1) x1 = x;
+          if (y < y0) y0 = y;
+          if (y > y1) y1 = y;
+
+          if (x > 0) {
+            const n = idx - 1;
+            if (!visited[n] && isTransparent(n)) { visited[n] = 1; queue[tail++] = n; }
+          }
+          if (x + 1 < W) {
+            const n = idx + 1;
+            if (!visited[n] && isTransparent(n)) { visited[n] = 1; queue[tail++] = n; }
+          }
+          if (y > 0) {
+            const n = idx - W;
+            if (!visited[n] && isTransparent(n)) { visited[n] = 1; queue[tail++] = n; }
+          }
+          if (y + 1 < H) {
+            const n = idx + W;
+            if (!visited[n] && isTransparent(n)) { visited[n] = 1; queue[tail++] = n; }
+          }
+        }
+
+        if (tail > bestCount) {
+          bestCount = tail;
+          bestBox = { x0, x1, y0, y1 };
+        }
+      }
+
+      if (!bestBox || bestCount < 500) return;
+
+      const pad = 0.6;
+      const pct = (v) => `${Math.max(0, v).toFixed(3)}%`;
+      host.style.setProperty('--in-t', pct((bestBox.y0 / H) * 100 - pad));
+      host.style.setProperty('--in-b', pct(((H - 1 - bestBox.y1) / H) * 100 - pad));
+      host.style.setProperty('--in-l', pct((bestBox.x0 / W) * 100 - pad));
+      host.style.setProperty('--in-r', pct(((W - 1 - bestBox.x1) / W) * 100 - pad));
+    } catch (err) {
+      /* canvas aizsargāts — paliek CSS vērtības */
+    }
+  }
+
   function fitAperture(png, host) {
-    if (host.classList.contains('frame-camcorder')) return;
+    if (host.classList.contains('frame-camcorder')) {
+      fitCamcorderAperture(png, host);
+      return;
+    }
     try {
       const W = 400;
       const H = Math.round((W * png.naturalHeight) / png.naturalWidth);

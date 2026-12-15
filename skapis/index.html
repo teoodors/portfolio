@@ -45,15 +45,16 @@
     </button>
 
     <button id="music-toggle-btn" class="music-toggle" type="button" aria-pressed="false" aria-label="Fona mūzika" title="Fona mūzika">
-      <!-- Apklusināts: skaļrunis ar skaņas viļņiem -->
+      <!-- Apklusināts (noklusējums): skaļrunis ar skaņas viļņiem -->
       <svg class="icon-muted" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path d="M11 5L6 9H3V15H6L11 19V5Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
         <path d="M15.5 8.5C16.8 9.8 16.8 14.2 15.5 15.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
         <path d="M18.8 5.5C21.5 8.2 21.5 15.8 18.8 18.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <!-- Nav apklusināts (atskaņo): tikai skaļrunis bez skaņas viļņiem -->
+      <!-- Atskaņo (spied, lai apklusinātu): skaļrunis ar X -->
       <svg class="icon-playing" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M14 5L9 9H6V15H9L14 19V5Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M11 5L6 9H3V15H6L11 19V5Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M15.5 9L21.5 15M21.5 9L15.5 15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
     </button>
   </div>
@@ -101,67 +102,61 @@
 
       <!-- 2L: KREISĀ FOTO KOLĀŽA -->
       <section class="panel panel--2l" data-panel="2L">
-        <figure class="media-frame photo-frame frame-ramis2 frame-2l-1" data-lightbox-src="https://res.cloudinary.com/dtyw9u8vv/image/upload/foto-01.avif" data-lightbox-caption="Vakara sākums pie ieejas."><div class="frame-fit">
+        <figure class="media-frame photo-frame is-placeholder frame-ramis2 frame-2l-1"><div class="frame-fit">
           <div class="media-slot">
-            <img src="https://res.cloudinary.com/dtyw9u8vv/image/upload/foto-01.avif" alt="Skapis vakara atmosfēra" loading="lazy" />
+            <img alt="" loading="lazy" />
             <div class="placeholder-overlay">
               <span class="placeholder-tag">FOTO 01</span>
-              <span class="placeholder-path">foto-01.avif</span>
             </div>
           </div>
           <img class="frame-png" crossorigin="anonymous" src="https://res.cloudinary.com/dtyw9u8vv/image/upload/ramis2.png" data-fallback="https://res.cloudinary.com/dtyw9u8vv/image/upload/skapis/assets/frames/ramis2.png" alt="" aria-hidden="true" draggable="false" />
         </div></figure>
 
-        <figure class="media-frame photo-frame frame-ramis1 frame-2l-2" data-lightbox-src="https://res.cloudinary.com/dtyw9u8vv/image/upload/foto-02.avif" data-lightbox-caption="Gaismas un detaļas bāra telpā."><div class="frame-fit">
+        <figure class="media-frame photo-frame is-placeholder frame-ramis1 frame-2l-2"><div class="frame-fit">
           <div class="media-slot">
-            <img src="https://res.cloudinary.com/dtyw9u8vv/image/upload/foto-02.avif" alt="Bāra interjera detaļas" loading="lazy" />
+            <img alt="" loading="lazy" />
             <div class="placeholder-overlay">
               <span class="placeholder-tag">FOTO 02</span>
-              <span class="placeholder-path">foto-02.avif</span>
             </div>
           </div>
           <img class="frame-png" crossorigin="anonymous" src="https://res.cloudinary.com/dtyw9u8vv/image/upload/ramis1.png" data-fallback="https://res.cloudinary.com/dtyw9u8vv/image/upload/skapis/assets/frames/ramis1.png" alt="" aria-hidden="true" draggable="false" />
         </div></figure>
 
-        <figure class="media-frame photo-frame frame-ramis5 frame-2l-3" data-lightbox-src="https://res.cloudinary.com/dtyw9u8vv/image/upload/foto-03.avif" data-lightbox-caption="Portrets pirms pusnakts."><div class="frame-fit">
+        <figure class="media-frame photo-frame is-placeholder frame-ramis5 frame-2l-3"><div class="frame-fit">
           <div class="media-slot">
-            <img src="https://res.cloudinary.com/dtyw9u8vv/image/upload/foto-03.avif" alt="Apmeklētāju portrets" loading="lazy" />
+            <img alt="" loading="lazy" />
             <div class="placeholder-overlay">
               <span class="placeholder-tag">FOTO 03</span>
-              <span class="placeholder-path">foto-03.avif</span>
             </div>
           </div>
           <img class="frame-png" crossorigin="anonymous" src="https://res.cloudinary.com/dtyw9u8vv/image/upload/ramis5.png" data-fallback="https://res.cloudinary.com/dtyw9u8vv/image/upload/skapis/assets/frames/ramis5.png" alt="" aria-hidden="true" draggable="false" />
         </div></figure>
 
-        <figure class="media-frame photo-frame frame-ramis4 frame-2l-4" data-lightbox-src="https://res.cloudinary.com/dtyw9u8vv/image/upload/foto-05.avif" data-lightbox-caption="Kustība starp gaismām."><div class="frame-fit">
+        <figure class="media-frame photo-frame is-placeholder frame-ramis4 frame-2l-4"><div class="frame-fit">
           <div class="media-slot">
-            <img src="https://res.cloudinary.com/dtyw9u8vv/image/upload/foto-05.avif" alt="Deju grīdas mirklis" loading="lazy" />
+            <img alt="" loading="lazy" />
             <div class="placeholder-overlay">
               <span class="placeholder-tag">FOTO 04</span>
-              <span class="placeholder-path">foto-05.avif</span>
             </div>
           </div>
           <img class="frame-png" crossorigin="anonymous" src="https://res.cloudinary.com/dtyw9u8vv/image/upload/ramis4.png" data-fallback="https://res.cloudinary.com/dtyw9u8vv/image/upload/skapis/assets/frames/ramis4.png" alt="" aria-hidden="true" draggable="false" />
         </div></figure>
 
-        <figure class="media-frame photo-frame frame-ramis6 frame-2l-peek-top" data-lightbox-src="https://res.cloudinary.com/dtyw9u8vv/image/upload/foto-06.avif" data-lightbox-caption="Pirmais skatiens iekšā."><div class="frame-fit">
+        <figure class="media-frame photo-frame is-placeholder frame-ramis6 frame-2l-peek-top"><div class="frame-fit">
           <div class="media-slot">
-            <img src="https://res.cloudinary.com/dtyw9u8vv/image/upload/foto-06.avif" alt="Ieskats Skapja telpā" loading="lazy" />
+            <img alt="" loading="lazy" />
             <div class="placeholder-overlay">
               <span class="placeholder-tag">FOTO 05</span>
-              <span class="placeholder-path">foto-06.avif</span>
             </div>
           </div>
           <img class="frame-png" crossorigin="anonymous" src="https://res.cloudinary.com/dtyw9u8vv/image/upload/ramis6.png" data-fallback="https://res.cloudinary.com/dtyw9u8vv/image/upload/skapis/assets/frames/ramis6.png" alt="" aria-hidden="true" draggable="false" />
         </div></figure>
 
-        <figure class="media-frame photo-frame frame-ramis15 frame-2l-peek-bottom" data-lightbox-src="https://res.cloudinary.com/dtyw9u8vv/image/upload/foto-07.avif" data-lightbox-caption="Nakts detaļa uz sliekšņa."><div class="frame-fit">
+        <figure class="media-frame photo-frame is-placeholder frame-ramis15 frame-2l-peek-bottom"><div class="frame-fit">
           <div class="media-slot">
-            <img src="https://res.cloudinary.com/dtyw9u8vv/image/upload/foto-07.avif" alt="Nakts detaļa" loading="lazy" />
+            <img alt="" loading="lazy" />
             <div class="placeholder-overlay">
               <span class="placeholder-tag">FOTO 06</span>
-              <span class="placeholder-path">foto-07.avif</span>
             </div>
           </div>
           <img class="frame-png" crossorigin="anonymous" src="https://res.cloudinary.com/dtyw9u8vv/image/upload/ramis15.png" data-fallback="https://res.cloudinary.com/dtyw9u8vv/image/upload/skapis/assets/frames/ramis15.png" alt="" aria-hidden="true" draggable="false" />
@@ -175,63 +170,53 @@
         </div>
       </section>
 
-      <!-- 2R: LABĀ VIDEO + FOTO KOLĀŽA -->
+      <!-- 2R: LABĀ FOTO KOLĀŽA (bijušais Video 1 tagad ir foto rāmis) -->
       <section class="panel panel--2r" data-panel="2R">
-        <figure class="media-frame video-frame is-placeholder frame-ramis9 frame-2r-video"><div class="frame-fit">
+        <figure class="media-frame photo-frame is-placeholder frame-ramis9 frame-2r-video"><div class="frame-fit">
           <div class="media-slot">
-            <video class="story-video" src="https://res.cloudinary.com/dtyw9u8vv/video/upload/video-1.mp4" data-fallback="https://res.cloudinary.com/dtyw9u8vv/video/upload/skapis/assets/videos/video-1.mp4" playsinline preload="metadata"></video>
-            <button type="button" class="video-play-btn" aria-label="Atskaņot vai pauzēt video">
-              <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>
-              <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4.5" height="14"/><rect x="13.5" y="5" width="4.5" height="14"/></svg>
-            </button>
-            <button type="button" class="video-fs-btn" aria-label="Pilnekrāns" title="Pilnekrāns">⛶</button>
+            <img alt="" loading="lazy" />
             <div class="placeholder-overlay">
-              <span class="placeholder-tag">VIDEO 01</span>
-              <span class="placeholder-path">video-1.mp4</span>
+              <span class="placeholder-tag">FOTO</span>
             </div>
           </div>
           <img class="frame-png" crossorigin="anonymous" src="https://res.cloudinary.com/dtyw9u8vv/image/upload/ramis9.png" data-fallback="https://res.cloudinary.com/dtyw9u8vv/image/upload/skapis/assets/frames/ramis9.png" alt="" aria-hidden="true" draggable="false" />
         </div></figure>
 
-        <figure class="media-frame photo-frame frame-ramis11 frame-2r-peek-bottom" data-lightbox-src="https://res.cloudinary.com/dtyw9u8vv/image/upload/foto-08.avif" data-lightbox-caption="Skats pie bāra."><div class="frame-fit">
+        <figure class="media-frame photo-frame is-placeholder frame-ramis11 frame-2r-peek-bottom"><div class="frame-fit">
           <div class="media-slot">
-            <img src="https://res.cloudinary.com/dtyw9u8vv/image/upload/foto-08.avif" alt="Skats pie bāra" loading="lazy" />
+            <img alt="" loading="lazy" />
             <div class="placeholder-overlay">
               <span class="placeholder-tag">FOTO 07</span>
-              <span class="placeholder-path">foto-08.avif</span>
             </div>
           </div>
           <img class="frame-png" crossorigin="anonymous" src="https://res.cloudinary.com/dtyw9u8vv/image/upload/ramis11.png" data-fallback="https://res.cloudinary.com/dtyw9u8vv/image/upload/skapis/assets/frames/ramis11.png" alt="" aria-hidden="true" draggable="false" />
         </div></figure>
 
-        <figure class="media-frame photo-frame frame-ramis12 frame-2r-2" data-lightbox-src="https://res.cloudinary.com/dtyw9u8vv/image/upload/foto-09.avif" data-lightbox-caption="Kopienas vakars."><div class="frame-fit">
+        <figure class="media-frame photo-frame is-placeholder frame-ramis12 frame-2r-2"><div class="frame-fit">
           <div class="media-slot">
-            <img src="https://res.cloudinary.com/dtyw9u8vv/image/upload/foto-09.avif" alt="Kopienas vakars Skapī" loading="lazy" />
+            <img alt="" loading="lazy" />
             <div class="placeholder-overlay">
               <span class="placeholder-tag">FOTO 08</span>
-              <span class="placeholder-path">foto-09.avif</span>
             </div>
           </div>
           <img class="frame-png" crossorigin="anonymous" src="https://res.cloudinary.com/dtyw9u8vv/image/upload/ramis12.png" data-fallback="https://res.cloudinary.com/dtyw9u8vv/image/upload/skapis/assets/frames/ramis12.png" alt="" aria-hidden="true" draggable="false" />
         </div></figure>
 
-        <figure class="media-frame photo-frame frame-ramis3 frame-2r-3" data-lightbox-src="https://res.cloudinary.com/dtyw9u8vv/image/upload/foto-10.avif" data-lightbox-caption="Spoguļi un neons."><div class="frame-fit">
+        <figure class="media-frame photo-frame is-placeholder frame-ramis3 frame-2r-3"><div class="frame-fit">
           <div class="media-slot">
-            <img src="https://res.cloudinary.com/dtyw9u8vv/image/upload/foto-10.avif" alt="Spoguļi un gaisma" loading="lazy" />
+            <img alt="" loading="lazy" />
             <div class="placeholder-overlay">
               <span class="placeholder-tag">FOTO 09</span>
-              <span class="placeholder-path">foto-10.avif</span>
             </div>
           </div>
           <img class="frame-png" crossorigin="anonymous" src="https://res.cloudinary.com/dtyw9u8vv/image/upload/ramis3.png" data-fallback="https://res.cloudinary.com/dtyw9u8vv/image/upload/skapis/assets/frames/ramis3.png" alt="" aria-hidden="true" draggable="false" />
         </div></figure>
 
-        <figure class="media-frame photo-frame frame-ramis8 frame-2r-5" data-lightbox-src="https://res.cloudinary.com/dtyw9u8vv/image/upload/foto-11.avif" data-lightbox-caption="Pēdējā dziesma."><div class="frame-fit">
+        <figure class="media-frame photo-frame is-placeholder frame-ramis8 frame-2r-5"><div class="frame-fit">
           <div class="media-slot">
-            <img src="https://res.cloudinary.com/dtyw9u8vv/image/upload/foto-11.avif" alt="Deju zāle" loading="lazy" />
+            <img alt="" loading="lazy" />
             <div class="placeholder-overlay">
               <span class="placeholder-tag">FOTO 11</span>
-              <span class="placeholder-path">foto-11.avif</span>
             </div>
           </div>
           <img class="frame-png" crossorigin="anonymous" src="https://res.cloudinary.com/dtyw9u8vv/image/upload/ramis8.png" data-fallback="https://res.cloudinary.com/dtyw9u8vv/image/upload/skapis/assets/frames/ramis8.png" alt="" aria-hidden="true" draggable="false" />
@@ -240,12 +225,11 @@
 
       <!-- FOTO 10: LIELAIS PANORĀMAS KADRS (~86% platums × ~70% augstums, ramis7) -->
       <section class="panel panel--foto10" data-panel="FOTO10">
-        <figure class="media-frame photo-frame frame-ramis7 frame-foto10-hero" data-lightbox-src="https://res.cloudinary.com/dtyw9u8vv/image/upload/foto-04.avif" data-lightbox-caption="Aizkulišu mirklis."><div class="frame-fit">
+        <figure class="media-frame photo-frame is-placeholder frame-ramis7 frame-foto10-hero"><div class="frame-fit">
           <div class="media-slot">
-            <img src="https://res.cloudinary.com/dtyw9u8vv/image/upload/foto-04.avif" alt="Aizkulišu kadrs" loading="lazy" />
+            <img alt="" loading="lazy" />
             <div class="placeholder-overlay">
               <span class="placeholder-tag">FOTO 10</span>
-              <span class="placeholder-path">foto-04.avif</span>
             </div>
           </div>
           <img class="frame-png" crossorigin="anonymous" src="https://res.cloudinary.com/dtyw9u8vv/image/upload/ramis7.png" data-fallback="https://res.cloudinary.com/dtyw9u8vv/image/upload/skapis/assets/frames/ramis7.png" alt="" aria-hidden="true" draggable="false" />
@@ -255,67 +239,61 @@
       <!-- 3R: 3x2 REŽĢIS (ramis13–ramis18) + TEKSTS VIRS iPod -->
       <section class="panel panel--3r" data-panel="3R">
         <div class="multi-grid-13">
-          <figure class="multi-slot photo-frame frame-ramis13" data-lightbox-src="https://res.cloudinary.com/dtyw9u8vv/image/upload/foto-12.avif" data-lightbox-caption="Saruna pirms atvēršanas."><div class="frame-fit">
+          <figure class="multi-slot photo-frame is-placeholder frame-ramis13"><div class="frame-fit">
             <div class="media-slot">
-              <img src="https://res.cloudinary.com/dtyw9u8vv/image/upload/foto-12.avif" alt="Intervijas mirklis 1" loading="lazy" />
+              <img alt="" loading="lazy" />
               <div class="placeholder-overlay">
                 <span class="placeholder-tag">12</span>
-                <span class="placeholder-path">foto-12.avif</span>
               </div>
             </div>
             <img class="frame-png" crossorigin="anonymous" src="https://res.cloudinary.com/dtyw9u8vv/image/upload/ramis13.png" data-fallback="https://res.cloudinary.com/dtyw9u8vv/image/upload/skapis/assets/frames/ramis13.png" alt="" aria-hidden="true" draggable="false" />
           </div></figure>
 
-          <figure class="multi-slot photo-frame frame-ramis14" data-lightbox-src="https://res.cloudinary.com/dtyw9u8vv/image/upload/foto-14.avif" data-lightbox-caption="Vakara detaļa."><div class="frame-fit">
+          <figure class="multi-slot photo-frame is-placeholder frame-ramis14"><div class="frame-fit">
             <div class="media-slot">
-              <img src="https://res.cloudinary.com/dtyw9u8vv/image/upload/foto-14.avif" alt="Intervijas mirklis 2" loading="lazy" />
+              <img alt="" loading="lazy" />
               <div class="placeholder-overlay">
                 <span class="placeholder-tag">13</span>
-                <span class="placeholder-path">foto-14.avif</span>
               </div>
             </div>
             <img class="frame-png" crossorigin="anonymous" src="https://res.cloudinary.com/dtyw9u8vv/image/upload/ramis14.png" data-fallback="https://res.cloudinary.com/dtyw9u8vv/image/upload/skapis/assets/frames/ramis14.png" alt="" aria-hidden="true" draggable="false" />
           </div></figure>
 
-          <figure class="multi-slot photo-frame frame-ramis15" data-lightbox-src="https://res.cloudinary.com/dtyw9u8vv/image/upload/foto-15.avif" data-lightbox-caption="Skats aiz letes."><div class="frame-fit">
+          <figure class="multi-slot photo-frame is-placeholder frame-ramis15"><div class="frame-fit">
             <div class="media-slot">
-              <img src="https://res.cloudinary.com/dtyw9u8vv/image/upload/foto-15.avif" alt="Intervijas mirklis 3" loading="lazy" />
+              <img alt="" loading="lazy" />
               <div class="placeholder-overlay">
                 <span class="placeholder-tag">14</span>
-                <span class="placeholder-path">foto-15.avif</span>
               </div>
             </div>
             <img class="frame-png" crossorigin="anonymous" src="https://res.cloudinary.com/dtyw9u8vv/image/upload/ramis15.png" data-fallback="https://res.cloudinary.com/dtyw9u8vv/image/upload/skapis/assets/frames/ramis15.png" alt="" aria-hidden="true" draggable="false" />
           </div></figure>
 
-          <figure class="multi-slot photo-frame frame-ramis16" data-lightbox-src="https://res.cloudinary.com/dtyw9u8vv/image/upload/foto-16.avif" data-lightbox-caption="Gaismas un ēnas."><div class="frame-fit">
+          <figure class="multi-slot photo-frame is-placeholder frame-ramis16"><div class="frame-fit">
             <div class="media-slot">
-              <img src="https://res.cloudinary.com/dtyw9u8vv/image/upload/foto-16.avif" alt="Intervijas mirklis 4" loading="lazy" />
+              <img alt="" loading="lazy" />
               <div class="placeholder-overlay">
                 <span class="placeholder-tag">15</span>
-                <span class="placeholder-path">foto-16.avif</span>
               </div>
             </div>
             <img class="frame-png" crossorigin="anonymous" src="https://res.cloudinary.com/dtyw9u8vv/image/upload/ramis16.png" data-fallback="https://res.cloudinary.com/dtyw9u8vv/image/upload/skapis/assets/frames/ramis16.png" alt="" aria-hidden="true" draggable="false" />
           </div></figure>
 
-          <figure class="multi-slot photo-frame frame-ramis17" data-lightbox-src="https://res.cloudinary.com/dtyw9u8vv/image/upload/foto-17.avif" data-lightbox-caption="Pirms pusnakts."><div class="frame-fit">
+          <figure class="multi-slot photo-frame is-placeholder frame-ramis17"><div class="frame-fit">
             <div class="media-slot">
-              <img src="https://res.cloudinary.com/dtyw9u8vv/image/upload/foto-17.avif" alt="Intervijas mirklis 5" loading="lazy" />
+              <img alt="" loading="lazy" />
               <div class="placeholder-overlay">
                 <span class="placeholder-tag">16</span>
-                <span class="placeholder-path">foto-17.avif</span>
               </div>
             </div>
             <img class="frame-png" crossorigin="anonymous" src="https://res.cloudinary.com/dtyw9u8vv/image/upload/ramis17.png" data-fallback="https://res.cloudinary.com/dtyw9u8vv/image/upload/skapis/assets/frames/ramis17.png" alt="" aria-hidden="true" draggable="false" />
           </div></figure>
 
-          <figure class="multi-slot photo-frame frame-ramis18" data-lightbox-src="https://res.cloudinary.com/dtyw9u8vv/image/upload/foto-18.avif" data-lightbox-caption="Rīta gaisma Skapī."><div class="frame-fit">
+          <figure class="multi-slot photo-frame is-placeholder frame-ramis18"><div class="frame-fit">
             <div class="media-slot">
-              <img src="https://res.cloudinary.com/dtyw9u8vv/image/upload/foto-18.avif" alt="Intervijas mirklis 6" loading="lazy" />
+              <img alt="" loading="lazy" />
               <div class="placeholder-overlay">
                 <span class="placeholder-tag">17</span>
-                <span class="placeholder-path">foto-18.avif</span>
               </div>
             </div>
             <img class="frame-png" crossorigin="anonymous" src="https://res.cloudinary.com/dtyw9u8vv/image/upload/ramis18.png" data-fallback="https://res.cloudinary.com/dtyw9u8vv/image/upload/skapis/assets/frames/ramis18.png" alt="" aria-hidden="true" draggable="false" />
@@ -430,7 +408,7 @@
       <path d="M46 43V49H52" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
     </svg>
     <p class="rotate-title">Pagriez telefonu horizontāli</p>
-    <p class="rotate-sub">hm.</p>
+    <p class="rotate-sub">Lai skatītu “skapis”, lūdzu, turi ierīci ainavas režīmā.</p>
   </div>
 
   <script src="app.js"></script>
