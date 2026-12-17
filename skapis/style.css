@@ -884,6 +884,23 @@ body.is-lightbox-open .lightbox-pill {
   text-align-last: justify;
 }
 
+/* Briāna kvartāla karte starp 4L video un 3L tekstu */
+.briana-map {
+  position: absolute;
+  top: 50%;
+  left: 55px;
+  transform: translate(-50%, -50%);
+  width: 380px;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.briana-map img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 .panel--2l,
 .panel--2r { grid-template: repeat(2, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr)); }
 .frame-2r-video { grid-column: span 2; }
